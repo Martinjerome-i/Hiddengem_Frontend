@@ -14,6 +14,8 @@ import { initCursor } from 'emg-topas/cursor';
 import { preloadAll } from 'emg-topas/preload';
 import { initCredit } from 'emg-topas/credit';
 import { initMap } from 'emg-topas/vmap';
+import { initDynamicMenu } from 'emg-topas/menu-dynamic';
+import { initCheckoutDrawer } from 'emg-topas/checkout';
 
 const root = document.documentElement;
 const data = JSON.parse(document.getElementById('emg-topas-data')?.textContent || '{}');
@@ -68,6 +70,8 @@ const painted = () => new Promise((r) => requestAnimationFrame(() => requestAnim
 async function boot() {
 	initStatus(data);
 	initCredit();
+	initCheckoutDrawer();
+	initDynamicMenu();
 
 	const { gsap, ScrollTrigger, SplitText, CustomEase } = window;
 	if (reduced || !gsap || !ScrollTrigger) {

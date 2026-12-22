@@ -17,7 +17,13 @@ def configure_security_middleware(app: FastAPI, settings: Settings) -> None:
         allow_origins=settings.CORS_ALLOWED_ORIGINS,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Request-ID",
+            "Idempotency-Key",
+            "X-Order-Token",
+        ],
     )
 
     if settings.TRUSTED_HOSTS:

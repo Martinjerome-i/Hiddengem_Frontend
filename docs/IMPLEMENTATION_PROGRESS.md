@@ -58,7 +58,19 @@ This file tracks the implementation status across all phases.
   - Enforced allowed status transitions, terminal-state protection, mandatory cancellation reason, PostgreSQL `FOR UPDATE` row locking + `expected_status` conflict detection, and RBAC (`manager` read-only).
 - **Files Created/Updated:** `backend/app/models/order.py`, `backend/app/models/__init__.py`, `backend/alembic/versions/b27318176d2c_phase_04b_order_status_history.py`, `backend/app/schemas/admin_orders.py`, `backend/app/services/admin_orders.py`, `backend/app/api/v1/admin_orders.py`, `backend/app/api/v1/router.py`, `backend/tests/test_admin_orders_api.py`, `docs/ADMIN_ORDER_MANAGEMENT_API.md`, `docs/ORDER_STATUS_WORKFLOW.md`, `docs/ORDER_STATUS_HISTORY.md`, `docs/PHASE_04B_IMPLEMENTATION_REPORT.md`, `docs/IMPLEMENTATION_ROADMAP.md`, `docs/IMPLEMENTATION_PROGRESS.md`
 - **Validation Performed:** Alembic `upgrade` -> `downgrade -1` -> `upgrade head` (`b27318176d2c`); `pytest -v` on `hiddengem_test` (**45 passed, 0 failed, 0 skipped**).
-- **Git Commit Hash:** Pending Phase 4B commit
-- **Push Status:** Pending Phase 4B commit & push
-- **Remaining Work:** Phases 5–9 (Shared Admin Panel, Frontend Menu Hydration & Cart UI, XoftAPI WhatsApp Integration, Render Deployment, Deferred Payment Gateway).
+- **Git Commit Hash:** `4543ae0286770383a8d2a0a59898040e654885f6`
+- **Push Status:** Pushed to `origin/main`
+
+---
+
+## Phase 4C: Existing Website Ordering & COD Checkout Integration
+- **Prompt Name:** Phase 4C — Existing Website Integration with Ordering Backend
+- **Completed Work:**
+  - Created `modules/api.js`, `modules/cart.js`, `modules/menu-dynamic.js`, `modules/checkout.js`, and `css/ordering.css` in `site/` and mirrored to root (`index.html`, `wp-content/`).
+  - Updated `backend/app/core/security.py` CORS `allow_headers` for `Idempotency-Key` and `X-Order-Token` and updated `backend/.env.example` with production origins.
+- **Files Created/Updated:** `index.html`, `site/index.html`, `wp-content/themes/emg-topas/assets/{css/ordering.css,js/app.js,js/modules/{api,cart,menu-dynamic,checkout}.js}`, `site/wp-content/themes/emg-topas/assets/{css/ordering.css,js/app.js,js/modules/{api,cart,menu-dynamic,checkout}.js}`, `backend/app/core/security.py`, `backend/.env.example`, `backend/tests/test_cors.py`, `docs/WEBSITE_API_INTEGRATION.md`, `docs/WEBSITE_CART_AND_CHECKOUT.md`, `docs/PHASE_04C_IMPLEMENTATION_REPORT.md`, `docs/IMPLEMENTATION_ROADMAP.md`, `docs/IMPLEMENTATION_PROGRESS.md`
+- **Validation Performed:** `run_server.py` HTTP `200` on all 6 frontend assets; `pytest -v` on `hiddengem_test` (**45 passed, 0 failed, 0 skipped**). Live Chrome DevTools rendering skipped (`DevToolsActivePort` unavailable).
+- **Git Commit Hash:** Pending Phase 4C commit
+- **Push Status:** Pending Phase 4C commit & push
+- **Remaining Work:** Phases 5–9 (Shared Admin Panel, XoftAPI WhatsApp Integration, Render Deployment, Deferred Payment Gateway).
 - **Next Recommended Prompt:** `Phase 5: Shared Admin Panel (/admin/)`

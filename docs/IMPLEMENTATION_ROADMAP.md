@@ -26,6 +26,10 @@ This roadmap defines the phased sequence for converting the existing static Hidd
 - Implement `OrderStatusHistory` model + Alembic migration `b27318176d2c`.
 - Implement `GET /api/v1/admin/orders` (pagination, search, source/status/payment/date filters), `GET /api/v1/admin/orders/{order_number}`, `PATCH /api/v1/admin/orders/{order_number}/status` (row-locked transitions, terminal state protection, cancellation reason), and `GET /api/v1/admin/orders/{order_number}/history`.
 
+## Phase 4C: Existing Website Ordering & COD Checkout Integration *(Completed)*
+- Add native `fetch()` API client (`modules/api.js`), dynamic menu hydration (`modules/menu-dynamic.js`), persistent `localStorage` cart (`modules/cart.js`), accessible COD checkout & tracking drawer (`modules/checkout.js`), and `ordering.css` in `site/` + root mirror.
+- Update backend CORS `allow_headers` for `Idempotency-Key` and `X-Order-Token`.
+
 ## Phase 5: Shared Admin Panel (`/admin/`) *(Next)*
 - Build isolated static `/admin/` UI (login, dashboard, catalog CRUD, order management, delivery radius & shop coordinate configuration).
 
