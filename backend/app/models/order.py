@@ -1,17 +1,20 @@
 """Customer, Order, and OrderItem ORM models for COD and future WhatsApp ordering."""
 
+from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
+    DateTime,
     ForeignKey,
     Integer,
     Numeric,
     Sequence,
     String,
     Text,
+    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -138,6 +141,49 @@ class Order(TimestampMixin, Base):
         cascade="all, delete-orphan",
         order_by="OrderItem.id",
     )
+    status_history: Mapped[list["OrderStatusHistory"]] = relationship(
+        back_populates="order",
+        cascade="all, delete-orphan",
+        order_by="OrderStatusHistory.created_at, OrderStatusHistory.id",
+    )
+
+
+class OrderStatusHistory(Base):
+    """Immutable audit trail of order status transitions."""
+
+    __tablename__ = "order_status_history"
+    __table_args__ = (
+        CheckConstraint(
+            "previous_status IS NULL OR previous_status IN ('pending', 'confirmed', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'cancelled')",
+            name="valid_prev_order_status",
+        ),
+        CheckConstraint(
+            "new_status IN ('pending', 'confirmed', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'cancelled')",
+            name="valid_new_order_status",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    order_id: Mapped[int] = mapped_column(
+        ForeignKey("orders.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    previous_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    new_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    changed_by_admin_id: Mapped[int | None] = mapped_column(
+        ForeignKey("admin_users.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    order: Mapped["Order"] = relationship(back_populates="status_history")
 
 
 class OrderItem(Base):

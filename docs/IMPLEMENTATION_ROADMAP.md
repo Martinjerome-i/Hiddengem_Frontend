@@ -22,10 +22,11 @@ This roadmap defines the phased sequence for converting the existing static Hidd
 - Implement `Customer`, `Order`, and `OrderItem` models + `order_number_seq` + Alembic migration `a0dc19b82a9c`.
 - Implement `POST /api/v1/orders` (server-side Decimal pricing, Haversine radius enforcement, idempotency key, atomic transaction) and `GET /api/v1/orders/{order_number}` (SHA-256 lookup token verification).
 
-## Phase 4B: Admin Order Management APIs *(Next)*
-- Implement Admin Order Management endpoints (list/filter by `website` vs `whatsapp` source, status updates, order details).
+## Phase 4B: Admin Order Management APIs *(Completed)*
+- Implement `OrderStatusHistory` model + Alembic migration `b27318176d2c`.
+- Implement `GET /api/v1/admin/orders` (pagination, search, source/status/payment/date filters), `GET /api/v1/admin/orders/{order_number}`, `PATCH /api/v1/admin/orders/{order_number}/status` (row-locked transitions, terminal state protection, cancellation reason), and `GET /api/v1/admin/orders/{order_number}/history`.
 
-## Phase 5: Shared Admin Panel (`/admin/`)
+## Phase 5: Shared Admin Panel (`/admin/`) *(Next)*
 - Build isolated static `/admin/` UI (login, dashboard, catalog CRUD, order management, delivery radius & shop coordinate configuration).
 
 ## Phase 6: Dynamic Menu Hydration & Website COD Ordering UI

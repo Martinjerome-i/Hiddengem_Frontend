@@ -45,7 +45,20 @@ This file tracks the implementation status across all phases.
   - Added per-IP sliding-window rate limiter (`app/core/rate_limit.py`) and comprehensive Phase 4A pytest suite (`tests/test_orders_api.py`).
 - **Files Created/Updated:** `backend/app/models/order.py`, `backend/app/models/__init__.py`, `backend/alembic/versions/a0dc19b82a9c_phase_04a_customer_orders.py`, `backend/app/schemas/order.py`, `backend/app/services/orders.py`, `backend/app/core/rate_limit.py`, `backend/app/api/v1/orders.py`, `backend/app/api/v1/router.py`, `backend/tests/test_orders_api.py`, `docs/ORDER_CHECKOUT_API.md`, `docs/ORDER_DATA_MODEL.md`, `docs/PHASE_04A_IMPLEMENTATION_REPORT.md`, `docs/IMPLEMENTATION_ROADMAP.md`, `docs/IMPLEMENTATION_PROGRESS.md`
 - **Validation Performed:** Alembic `downgrade -1` -> `upgrade head` (`a0dc19b82a9c`); `pytest -v` on `hiddengem_test` (**41 passed, 0 failed, 0 skipped**).
-- **Git Commit Hash:** Pending Phase 4A commit
-- **Push Status:** Pending Phase 4A commit & push
-- **Remaining Work:** Phases 4B–9 (Admin Order Management APIs, Shared Admin Panel, Frontend Menu Hydration & Cart UI, XoftAPI WhatsApp Integration, Render Deployment, Deferred Payment Gateway).
-- **Next Recommended Prompt:** `Phase 4B: Admin Order Management APIs`
+- **Git Commit Hash:** `37cd9981fd55ba22081dc362aa221957cb6e67c8`
+- **Push Status:** Pushed to `origin/main`
+
+---
+
+## Phase 4B: Admin Order Management APIs
+- **Prompt Name:** Phase 4B — Admin Order Management APIs
+- **Completed Work:**
+  - Implemented `OrderStatusHistory` model + Alembic migration `b27318176d2c_phase_04b_order_status_history.py`.
+  - Implemented `GET /api/v1/admin/orders`, `GET /api/v1/admin/orders/{order_number}`, `PATCH /api/v1/admin/orders/{order_number}/status`, and `GET /api/v1/admin/orders/{order_number}/history`.
+  - Enforced allowed status transitions, terminal-state protection, mandatory cancellation reason, PostgreSQL `FOR UPDATE` row locking + `expected_status` conflict detection, and RBAC (`manager` read-only).
+- **Files Created/Updated:** `backend/app/models/order.py`, `backend/app/models/__init__.py`, `backend/alembic/versions/b27318176d2c_phase_04b_order_status_history.py`, `backend/app/schemas/admin_orders.py`, `backend/app/services/admin_orders.py`, `backend/app/api/v1/admin_orders.py`, `backend/app/api/v1/router.py`, `backend/tests/test_admin_orders_api.py`, `docs/ADMIN_ORDER_MANAGEMENT_API.md`, `docs/ORDER_STATUS_WORKFLOW.md`, `docs/ORDER_STATUS_HISTORY.md`, `docs/PHASE_04B_IMPLEMENTATION_REPORT.md`, `docs/IMPLEMENTATION_ROADMAP.md`, `docs/IMPLEMENTATION_PROGRESS.md`
+- **Validation Performed:** Alembic `upgrade` -> `downgrade -1` -> `upgrade head` (`b27318176d2c`); `pytest -v` on `hiddengem_test` (**45 passed, 0 failed, 0 skipped**).
+- **Git Commit Hash:** Pending Phase 4B commit
+- **Push Status:** Pending Phase 4B commit & push
+- **Remaining Work:** Phases 5–9 (Shared Admin Panel, Frontend Menu Hydration & Cart UI, XoftAPI WhatsApp Integration, Render Deployment, Deferred Payment Gateway).
+- **Next Recommended Prompt:** `Phase 5: Shared Admin Panel (/admin/)`
