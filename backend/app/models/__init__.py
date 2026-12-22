@@ -18,6 +18,11 @@ from app.models.product import Product
 from app.models.revoked_token import RevokedToken
 from app.models.settings import BusinessSettings, DeliverySettings
 from app.models.subcategory import Subcategory
+from app.models.whatsapp import (
+    WhatsAppConversationState,
+    WhatsAppSession,
+    WhatsAppWebhookEvent,
+)
 
 __all__ = [
     "AdminRole",
@@ -37,5 +42,8 @@ __all__ = [
     "Product",
     "RevokedToken",
     "Subcategory",
+    "WhatsAppConversationState",
+    "WhatsAppSession",
+    "WhatsAppWebhookEvent",
     "order_number_seq",
 ]

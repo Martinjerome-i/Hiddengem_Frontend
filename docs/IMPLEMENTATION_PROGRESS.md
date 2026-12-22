@@ -70,7 +70,20 @@ This file tracks the implementation status across all phases.
   - Updated `backend/app/core/security.py` CORS `allow_headers` for `Idempotency-Key` and `X-Order-Token` and updated `backend/.env.example` with production origins.
 - **Files Created/Updated:** `index.html`, `site/index.html`, `wp-content/themes/emg-topas/assets/{css/ordering.css,js/app.js,js/modules/{api,cart,menu-dynamic,checkout}.js}`, `site/wp-content/themes/emg-topas/assets/{css/ordering.css,js/app.js,js/modules/{api,cart,menu-dynamic,checkout}.js}`, `backend/app/core/security.py`, `backend/.env.example`, `backend/tests/test_cors.py`, `docs/WEBSITE_API_INTEGRATION.md`, `docs/WEBSITE_CART_AND_CHECKOUT.md`, `docs/PHASE_04C_IMPLEMENTATION_REPORT.md`, `docs/IMPLEMENTATION_ROADMAP.md`, `docs/IMPLEMENTATION_PROGRESS.md`
 - **Validation Performed:** `run_server.py` HTTP `200` on all 6 frontend assets; `pytest -v` on `hiddengem_test` (**45 passed, 0 failed, 0 skipped**). Live Chrome DevTools rendering skipped (`DevToolsActivePort` unavailable).
-- **Git Commit Hash:** Pending Phase 4C commit
-- **Push Status:** Pending Phase 4C commit & push
-- **Remaining Work:** Phases 5–9 (Shared Admin Panel, XoftAPI WhatsApp Integration, Render Deployment, Deferred Payment Gateway).
-- **Next Recommended Prompt:** `Phase 5: Shared Admin Panel (/admin/)`
+- **Git Commit Hash:** `6a5747a3ef6b3ed4a1bd6bb4e22e90fac8c3ce96`
+- **Push Status:** Pushed to `origin/main`
+
+---
+
+## Phase 5: XoftAPI WhatsApp Ordering Integration
+- **Prompt Name:** Phase 5 — WhatsApp Ordering Integration using XoftAPI
+- **Completed Work:**
+  - Audited XoftAPI capabilities (`docs/XOFTAPI_INTEGRATION_AUDIT.md`).
+  - Implemented `WhatsAppSession` and `WhatsAppWebhookEvent` models + Alembic migration `ed468bc5abce_phase_05_whatsapp_sessions.py`.
+  - Implemented `XoftAPIClient` (`sendMessage`), `POST /api/v1/webhooks/whatsapp` (`X-Webhook-Secret` auth + `event_id` deduplication), and persistent 9-state numbered-menu ordering flow sharing `create_website_cod_order(..., source="whatsapp")`.
+- **Files Created/Updated:** `backend/app/models/whatsapp.py`, `backend/app/models/__init__.py`, `backend/alembic/versions/ed468bc5abce_phase_05_whatsapp_sessions.py`, `backend/app/core/config.py`, `backend/.env.example`, `backend/app/schemas/whatsapp.py`, `backend/app/services/xoftapi.py`, `backend/app/services/orders.py`, `backend/app/services/whatsapp_bot.py`, `backend/app/api/v1/whatsapp.py`, `backend/app/api/v1/router.py`, `backend/tests/test_whatsapp_api.py`, `docs/XOFTAPI_INTEGRATION_AUDIT.md`, `docs/WHATSAPP_ORDERING_FLOW.md`, `docs/WHATSAPP_WEBHOOK_API.md`, `docs/WHATSAPP_CONVERSATION_STATE.md`, `docs/PHASE_05_IMPLEMENTATION_REPORT.md`, `docs/IMPLEMENTATION_ROADMAP.md`, `docs/IMPLEMENTATION_PROGRESS.md`
+- **Validation Performed:** Alembic `ed468bc5abce (head)` on PostgreSQL 17; `pytest -v` on `hiddengem_test` (**49 passed, 0 failed, 0 skipped**).
+- **Git Commit Hash:** Pending Phase 5 commit
+- **Push Status:** Pending Phase 5 commit & push
+- **Remaining Work:** Phases 6–8 (Shared Admin Panel, Production Deployment & Monitoring, Deferred Payment Gateway).
+- **Next Recommended Prompt:** `Phase 6: Shared Admin Panel (/admin/)`

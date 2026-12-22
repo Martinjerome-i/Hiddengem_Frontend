@@ -45,6 +45,13 @@ class Settings(BaseSettings):
         default_factory=lambda: ["localhost", "127.0.0.1", "testserver"]
     )
 
+    # XoftAPI WhatsApp Gateway (optional in dev/test; required when WhatsApp is enabled)
+    XOFTAPI_BASE_URL: str = "https://xoftapi.lajix.com/api/v1"
+    XOFTAPI_INSTANCE_ID: str = ""
+    XOFTAPI_API_TOKEN: str = ""
+    WHATSAPP_WEBHOOK_SECRET: str = "dev-whatsapp-webhook-secret"
+    WHATSAPP_SESSION_TTL_MINUTES: int = Field(default=60, ge=5, le=1440)
+
     @field_validator("CORS_ALLOWED_ORIGINS", "TRUSTED_HOSTS", mode="before")
     @classmethod
     def parse_comma_separated(cls, value: list[str] | str) -> list[str]:

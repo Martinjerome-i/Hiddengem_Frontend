@@ -75,6 +75,7 @@ def create_website_cod_order(
     db: Session,
     payload: OrderCreate,
     header_idempotency_key: str | None = None,
+    source: str = OrderSource.WEBSITE.value,
 ) -> OrderCreateResponse:
     """Validate business, delivery radius, and products, then create a COD order atomically."""
     idem_key = (header_idempotency_key or payload.idempotency_key or "").strip() or None
@@ -193,14 +194,14 @@ def create_website_cod_order(
         else:
             customer.name = payload.customer_name
 
-        seq_val = db.execute(order_number_seq)
+        seq_val = db.scalar(order_number_seq)
         today = datetime.now(timezone.utc).strftime("%Y%m%d")
         order_number = f"HGC-{today}-{int(seq_val):06d}"
 
         order = Order(
             order_number=order_number,
             customer_id=customer.id,
-            source=OrderSource.WEBSITE.value,
+            source=source,
             status=OrderStatus.PENDING.value,
             payment_method=PaymentMethod.COD.value,
             payment_status=PaymentStatus.PENDING.value,
