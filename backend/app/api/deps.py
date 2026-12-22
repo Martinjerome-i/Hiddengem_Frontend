@@ -4,12 +4,14 @@ from collections.abc import Callable
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.auth import decode_access_token, revoked_tokens
+from app.core.auth import decode_access_token
 from app.core.config import Settings
 from app.db.session import get_db
 from app.models.admin_user import AdminRole, AdminUser
+from app.models.revoked_token import RevokedToken
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -36,7 +38,7 @@ def get_current_admin(
         ) from exc
 
     jti = payload.get("jti", "")
-    if jti and revoked_tokens.is_revoked(jti):
+    if jti and db.scalar(select(RevokedToken.id).where(RevokedToken.jti == jti)) is not None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication token has been revoked.",

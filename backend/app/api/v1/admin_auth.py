@@ -3,14 +3,15 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_admin
-from app.core.auth import create_access_token, revoked_tokens, verify_password
+from app.core.auth import create_access_token, verify_password
 from app.core.config import Settings
 from app.db.session import get_db
 from app.models.admin_user import AdminUser
+from app.models.revoked_token import RevokedToken
 from app.schemas.admin import AdminLoginRequest, AdminTokenResponse, AdminUserResponse
 
 router = APIRouter(prefix="/admin/auth", tags=["admin-auth"])
@@ -56,13 +57,18 @@ def admin_login(
 def admin_logout(
     request: Request,
     _: AdminUser = Depends(get_current_admin),
+    db: Session = Depends(get_db),
 ) -> dict[str, str]:
-    """Revoke the current JWT token."""
+    """Persistently revoke the current JWT token in PostgreSQL."""
     token_payload = getattr(request.state, "token_payload", {})
     jti = token_payload.get("jti")
     exp = int(token_payload.get("exp", 0))
     if jti and exp:
-        revoked_tokens.revoke(jti, exp)
+        now = datetime.now(timezone.utc)
+        db.execute(delete(RevokedToken).where(RevokedToken.expires_at <= now))
+        if db.scalar(select(RevokedToken.id).where(RevokedToken.jti == jti)) is None:
+            db.add(RevokedToken(jti=jti, expires_at=datetime.fromtimestamp(exp, tz=timezone.utc)))
+        db.commit()
     return {"status": "logged_out"}
 
 

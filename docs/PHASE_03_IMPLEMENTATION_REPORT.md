@@ -35,3 +35,12 @@ Phase 3 implemented the PostgreSQL business schema, Alembic migrations, Admin au
   - Run 2: `{'categories_created': 0, 'products_created': 0}`
 - **Pytest (`pytest -v` on `hiddengem_test`):** **31 passed, 1 skipped** in `49.85s` (all 26 new Phase 3 tests passed against live PostgreSQL `hiddengem_test`, including model constraints, CRUD, auth/RBAC, 3.00 km boundary, seed idempotency, and Alembic upgrade/downgrade).
 - **Frontend Preservation:** Confirmed zero changes to `index.html`, `site/`, `wp-content/`, CSS, JS, or assets.
+
+---
+
+## 5. Phase 3.1 Final Security & Data Verification
+
+- **Persistent JTI Revocation Fix:** Replaced the in-memory revocation store with a PostgreSQL `revoked_tokens` table (`RevokedToken` model + Alembic migration `700dcd21de45_phase_03_1_revoked_tokens.py`). Verified with a regression test (`test_logged_out_token_remains_rejected_after_app_restart`) that logged-out tokens remain rejected (`401`) across fresh FastAPI `create_app()` restarts.
+- **JWT & Secret Verification:** Confirmed `HS256` signing, `3600s` expiry (`exp` claim checked), and strict `SECRET_KEY` production validation in `Settings`.
+- **Menu Seed Accuracy:** Verified all **11 categories** and **46 products** in `hiddengem_dev` against `MENU_CONTENT_AUDIT.md` verbatim (`0` discrepancies).
+- **Full Pytest Suite (with `TEST_DATABASE_URL` exported to `hiddengem_test`):** **33 passed, 0 failed, 0 skipped** in `16.33s` (including `test_live_postgresql_connectivity` and `test_alembic_upgrade_and_downgrade_on_isolated_test_db`).

@@ -5,7 +5,6 @@ import hashlib
 import hmac
 import json
 import secrets
-import threading
 import time
 from typing import Any
 
@@ -84,30 +83,3 @@ def decode_access_token(token: str, secret_key: str) -> dict[str, Any]:
     if int(payload.get("exp", 0)) <= now:
         raise ValueError("Token has expired.")
     return payload
-
-
-class TokenRevocationStore:
-    """Thread-safe in-memory store for revoked JWT JTIs until expiration."""
-
-    def __init__(self) -> None:
-        self._revoked: dict[str, int] = {}
-        self._lock = threading.Lock()
-
-    def revoke(self, jti: str, exp: int) -> None:
-        with self._lock:
-            now = int(time.time())
-            self._revoked = {k: v for k, v in self._revoked.items() if v > now}
-            self._revoked[jti] = exp
-
-    def is_revoked(self, jti: str) -> bool:
-        with self._lock:
-            exp = self._revoked.get(jti)
-            if exp is None:
-                return False
-            if exp <= int(time.time()):
-                self._revoked.pop(jti, None)
-                return False
-            return True
-
-
-revoked_tokens = TokenRevocationStore()

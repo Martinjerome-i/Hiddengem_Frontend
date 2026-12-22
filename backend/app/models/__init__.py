@@ -4,6 +4,7 @@ from app.db.base import Base
 from app.models.admin_user import AdminRole, AdminUser
 from app.models.category import Category
 from app.models.product import Product
+from app.models.revoked_token import RevokedToken
 from app.models.settings import BusinessSettings, DeliverySettings
 from app.models.subcategory import Subcategory
 
@@ -15,5 +16,6 @@ __all__ = [
     "Category",
     "DeliverySettings",
     "Product",
+    "RevokedToken",
     "Subcategory",
 ]

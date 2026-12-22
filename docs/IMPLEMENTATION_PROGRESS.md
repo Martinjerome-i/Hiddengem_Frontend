@@ -30,8 +30,8 @@ This file tracks the implementation status across all phases.
   - Implemented Haversine delivery distance service (`app/services/delivery.py`) and image storage abstraction (`app/services/storage.py`).
   - Implemented idempotent `seed-menu` CLI for 11 verified categories and 46 menu items.
 - **Files Created/Updated:** `backend/app/models/*`, `backend/app/schemas/*`, `backend/app/api/v1/*`, `backend/app/core/auth.py`, `backend/app/services/*`, `backend/app/cli.py`, `backend/alembic/versions/b4f7e3672dd7_phase_03_business_schema.py`, `backend/tests/*`, `docs/DATABASE_SCHEMA.md`, `docs/PUBLIC_MENU_API.md`, `docs/ADMIN_API.md`, `docs/ADMIN_AUTHENTICATION.md`, `docs/DELIVERY_DISTANCE.md`, `docs/PHASE_03_IMPLEMENTATION_REPORT.md`, `docs/IMPLEMENTATION_ROADMAP.md`, `docs/IMPLEMENTATION_PROGRESS.md`
-- **Validation Performed:** `seed-menu` (`11 categories, 46 products`, idempotent `0, 0` on 2nd run); `pytest -v` (`31 passed, 1 skipped` on `hiddengem_test`).
-- **Git Commit Hash:** Pending Phase 3 commit
-- **Push Status:** Pending Phase 3 commit & push
+- **Validation Performed:** `seed-menu` (`11 categories, 46 products`, `0` discrepancies vs `MENU_CONTENT_AUDIT.md`, idempotent `0, 0` on 2nd run); `pytest -v` with `TEST_DATABASE_URL` on `hiddengem_test` (**33 passed, 0 failed, 0 skipped**); persistent PostgreSQL JTI revocation (`700dcd21de45`) verified across simulated app restarts.
+- **Git Commit Hash:** `fd91ed174922c48d371a6fc9a0d49d2cad1e35a9` (Phase 3) + Phase 3.1 verification fix pending commit
+- **Push Status:** Phase 3 pushed; Phase 3.1 pending commit & push
 - **Remaining Work:** Phases 4–9 (COD Order & Admin Order Management APIs, Shared Admin Panel, Frontend Menu Hydration & Cart UI, XoftAPI WhatsApp Integration, Render Deployment, Deferred Payment Gateway).
 - **Next Recommended Prompt:** `Phase 4: Website COD Ordering, Delivery Validation & Admin Order Management APIs`
