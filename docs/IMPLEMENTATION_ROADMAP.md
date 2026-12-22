@@ -4,15 +4,15 @@ This roadmap defines the phased sequence for converting the existing static Hidd
 
 ---
 
-## Phase 1: Existing Repository Audit, Framework Compatibility & Backend Architecture *(Current)*
+## Phase 1: Existing Repository Audit, Framework Compatibility & Backend Architecture *(Completed)*
 - Audit Git state, directory layout (`index.html`, `site/`, `wp-content/`), frontend stack, and hosting setup.
 - Assess FastAPI compatibility vs. Next.js migration (Decision: Preserve existing Vanilla HTML/CSS/ES-Module frontend).
 - Define target architecture (FastAPI + PostgreSQL + XoftAPI + Render + UptimeRobot).
 
-## Phase 2: FastAPI Backend & PostgreSQL Foundation
-- Initialize `backend/` (FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2, CORS, `/health` endpoint).
-- Define PostgreSQL schema & initial Alembic migrations (`categories`, `subcategories`, `products`, `orders`, `order_items`, `store_settings`, `admin_users`, `whatsapp_sessions`).
-- Seed initial 11 categories and menu items matching the current approved `index.html` menu.
+## Phase 2: FastAPI Backend & PostgreSQL Foundation *(Current)*
+- Initialize `backend/` (FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2, CORS, `/api/v1/health`, `/api/v1/health/ready`, `/api/v1/`).
+- Configure structured logging, request ID correlation, global exception handling, and production config validation.
+- Set up PostgreSQL connection pooling and Alembic migration environment (business tables deferred to Phase 3+).
 
 ## Phase 3: Public Menu & Delivery Radius APIs
 - Implement `GET /api/menu` (active categories, subcategories, available products).
