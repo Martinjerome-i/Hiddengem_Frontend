@@ -30,7 +30,7 @@ export function getApiBaseUrl() {
 	if (host === 'localhost' || host === '127.0.0.1') {
 		return 'http://127.0.0.1:8000/api/v1';
 	}
-	return 'https://api.hiddengemcafe.com/api/v1';
+	return 'https://gemapi.luvvite.shop/api/v1';
 }
 
 export async function apiFetch(path, options = {}) {

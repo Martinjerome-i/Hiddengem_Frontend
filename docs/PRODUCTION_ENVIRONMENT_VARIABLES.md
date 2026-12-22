@@ -12,7 +12,7 @@ Set all values in the Render Dashboard (never commit `.env` or real values to Gi
 | `SECRET_KEY` | `<64-char random hex>` | Yes | Auto-generated on Render (`openssl rand -hex 32`) |
 | `DATABASE_URL` | `postgresql+psycopg://user:pass@host/db?sslmode=require` | Yes | Neon PostgreSQL connection string |
 | `CORS_ALLOWED_ORIGINS` | `https://hiddengemcafe.com,https://www.hiddengemcafe.com` | Yes | Explicit origins only (no `*`) |
-| `TRUSTED_HOSTS` | `hiddengem-api.onrender.com,api.hiddengemcafe.com` | Yes | Explicit hosts only (no `*`) |
+| `TRUSTED_HOSTS` | `hiddengem-api.onrender.com,gemapi.luvvite.shop` | Yes | Explicit hosts only (no `*`) |
 | `DB_POOL_SIZE` | `5` | Yes | Sized for free-tier DB |
 | `DB_MAX_OVERFLOW` | `5` | Yes | Sized for free-tier DB |
 | `XOFTAPI_BASE_URL` | `https://xoftapi.lajix.com/api/v1` | Yes | XoftAPI gateway base URL |

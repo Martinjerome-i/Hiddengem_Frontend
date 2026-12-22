@@ -15,7 +15,7 @@
 
 ## 2. API Client (`modules/api.js`)
 
-- **Base URL Resolution:** Reads `apiBaseUrl` from `#emg-topas-data` if provided; otherwise defaults to `http://127.0.0.1:8000/api/v1` locally and `https://api.hiddengemcafe.com/api/v1` in production.
+- **Base URL Resolution:** Reads `apiBaseUrl` from `#emg-topas-data` if provided; otherwise defaults to `http://127.0.0.1:8000/api/v1` locally and `https://gemapi.luvvite.shop/api/v1` in production.
 - **Resilience:** `AbortController` 12-second timeout, JSON error parsing (`ApiError`), and network failure handling. No secrets or hardcoded prices.
 - **CORS:** Backend `CORSMiddleware` allows `Content-Type`, `Authorization`, `X-Request-ID`, `Idempotency-Key`, and `X-Order-Token` from configured origins (`http://localhost:8081`, `http://127.0.0.1:8081`, `https://hiddengemcafe.com`, `https://www.hiddengemcafe.com`).
 

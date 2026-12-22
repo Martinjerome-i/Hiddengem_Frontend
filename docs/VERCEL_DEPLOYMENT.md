@@ -15,7 +15,8 @@
 
 ## 2. User Dashboard Steps
 
-1. Import `Martinjerome-i/hiddengem` in Vercel.
+1. Import `Martinjerome-i/Hiddengem_Frontend` in Vercel.
 2. Leave **Framework Preset** as `Other`, **Build Command** empty, and **Output Directory** as `.` (repository root).
-3. Update `apiBaseUrl` in `index.html` (`#emg-topas-data`) / `admin/admin-api.js` (or configure custom domain `api.hiddengemcafe.com` pointing to Render) before going live.
-4. **Licensing Note:** Vercel Hobby is for non-commercial use; upgrade to Vercel Pro or deploy the same static root on Cloudflare Pages Free for commercial operations.
+3. Customer (`wp-content/themes/emg-topas/assets/js/modules/api.js` and `site/` mirror) and admin (`admin/admin-api.js` and `site/` mirror) clients default to `https://gemapi.luvvite.shop/api/v1` in production and `http://127.0.0.1:8000/api/v1` on `localhost`/`127.0.0.1` (overridable via `#emg-topas-data` `apiBaseUrl` in `index.html`).
+4. Ensure the backend `CORS_ALLOWED_ORIGINS` includes the deployed Vercel frontend origin(s) and `TRUSTED_HOSTS` includes `gemapi.luvvite.shop`.
+5. **Licensing Note:** Vercel Hobby is for non-commercial use; upgrade to Vercel Pro or deploy the same static root on Cloudflare Pages Free for commercial operations.
