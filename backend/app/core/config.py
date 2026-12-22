@@ -91,6 +91,15 @@ class Settings(BaseSettings):
                 raise ValueError("A strong SECRET_KEY (>=32 chars) is required in production.")
             if not self.CORS_ALLOWED_ORIGINS or "*" in self.CORS_ALLOWED_ORIGINS:
                 raise ValueError("Production CORS_ALLOWED_ORIGINS must be explicit and cannot contain '*'.")
+            if not self.TRUSTED_HOSTS or "*" in self.TRUSTED_HOSTS:
+                raise ValueError("Production TRUSTED_HOSTS must be explicit and cannot contain '*'.")
+            if (
+                not self.WHATSAPP_WEBHOOK_SECRET
+                or "dev-" in self.WHATSAPP_WEBHOOK_SECRET
+                or "change-me" in self.WHATSAPP_WEBHOOK_SECRET
+                or len(self.WHATSAPP_WEBHOOK_SECRET) < 16
+            ):
+                raise ValueError("A strong WHATSAPP_WEBHOOK_SECRET (>=16 chars) is required in production.")
         return self
 
 

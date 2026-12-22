@@ -51,5 +51,27 @@ def test_production_rejects_wildcard_cors() -> None:
             APP_ENV="production",
             DEBUG=False,
             SECRET_KEY="a-very-strong-production-secret-key-32-plus-chars",
+            WHATSAPP_WEBHOOK_SECRET="strong-prod-webhook-secret-16plus",
             CORS_ALLOWED_ORIGINS=["*"],
+        )
+
+
+def test_production_rejects_default_webhook_secret_and_wildcard_hosts() -> None:
+    with pytest.raises(ValidationError, match="WHATSAPP_WEBHOOK_SECRET"):
+        Settings(
+            APP_ENV="production",
+            DEBUG=False,
+            SECRET_KEY="a-very-strong-production-secret-key-32-plus-chars",
+            CORS_ALLOWED_ORIGINS=["https://hiddengemcafe.com"],
+            TRUSTED_HOSTS=["hiddengem-api.onrender.com"],
+        )
+
+    with pytest.raises(ValidationError, match="TRUSTED_HOSTS"):
+        Settings(
+            APP_ENV="production",
+            DEBUG=False,
+            SECRET_KEY="a-very-strong-production-secret-key-32-plus-chars",
+            WHATSAPP_WEBHOOK_SECRET="strong-prod-webhook-secret-16plus",
+            CORS_ALLOWED_ORIGINS=["https://hiddengemcafe.com"],
+            TRUSTED_HOSTS=["*"],
         )

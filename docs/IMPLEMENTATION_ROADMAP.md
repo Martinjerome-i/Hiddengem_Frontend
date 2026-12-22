@@ -32,8 +32,9 @@ This roadmap defines the phased sequence for converting the existing static Hidd
 - Built isolated responsive `/admin/` SPA (`site/admin/` + root `admin/`) with in-memory JWT auth, Dashboard, Orders & Status Workflow, Catalog CRUD, Git-based `manifest.json` image selector, Settings, and Admin Users.
 - Added `GET /api/v1/admin/dashboard`, `GET/POST/PATCH /api/v1/admin/users`, `items_summary`, and repository-only image path validation.
 
-## Phase 7: Production Deployment, Monitoring & Hardening *(Next)*
-- Deploy FastAPI + PostgreSQL on Render; configure environment variables, CORS, and UptimeRobot monitoring on `/api/v1/health`.
+## Phase 7: Production Deployment, Monitoring & Hardening *(Completed)*
+- Added `vercel.json` (static routing + security headers) and `render.yaml` (Free FastAPI Web Service blueprint).
+- Hardened `Settings` for production (`WHATSAPP_WEBHOOK_SECRET`, `TRUSTED_HOSTS`) and documented Neon Free PostgreSQL, UptimeRobot Free, and XoftAPI go-live steps.
 
-## Phase 8 (Deferred): Online Payment Gateway Integration
+## Phase 8 (Deferred): Online Payment Gateway Integration *(Pending Approval)*
 - Add online payment provider alongside Cash on Delivery.

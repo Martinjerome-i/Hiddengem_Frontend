@@ -95,7 +95,21 @@ This file tracks the implementation status across all phases.
   - Built isolated responsive `/admin/` SPA (`site/admin/` + root `admin/`) with in-memory JWT auth, Dashboard, Orders + Detail/Status Modal, Categories/Subcategories/Products CRUD, Git-based `manifest.json` image selector, Business/Delivery Settings, and Admin Users management.
 - **Files Created/Updated:** `admin/*`, `site/admin/*`, `wp-content/themes/emg-topas/assets/img/menu/manifest.json`, `site/wp-content/themes/emg-topas/assets/img/menu/manifest.json`, `backend/app/api/v1/{admin_dashboard,admin_users,router}.py`, `backend/app/schemas/{admin_dashboard,admin_orders}.py`, `backend/app/services/{admin_orders,storage}.py`, `backend/tests/test_admin_dashboard_and_users.py`, `docs/{ADMIN_PANEL_ARCHITECTURE,ADMIN_PANEL_FEATURES,ADMIN_IMAGE_MANAGEMENT,PHASE_06_IMPLEMENTATION_REPORT,IMPLEMENTATION_ROADMAP,IMPLEMENTATION_PROGRESS}.md`
 - **Validation Performed:** `run_server.py` HTTP `200` on `/admin/*` & `manifest.json`; `pytest -v` on `hiddengem_test` (**52 passed, 0 failed, 0 skipped**).
-- **Git Commit Hash:** Pending Phase 6 commit
-- **Push Status:** Pending Phase 6 commit & push
-- **Remaining Work:** Phases 7–8 (Production Deployment & Monitoring, Deferred Payment Gateway).
-- **Next Recommended Prompt:** `Phase 7: Production Deployment, Monitoring & Hardening`
+- **Git Commit Hash:** `6d7fabd660f04af69115172daf091443cd7330ce`
+- **Push Status:** Pushed to `origin/main`
+
+---
+
+## Phase 7: Free-Tier Production Deployment, Monitoring & Hardening
+- **Prompt Name:** Phase 7 — Free-Tier Production Deployment, Monitoring & Hardening
+- **Completed Work:**
+  - Researched verified free-tier limits (Vercel Hobby, Render Free Web Service 15-min spin-down, Render Free Postgres 30-day expiry vs Neon Free 1 GB persistent, UptimeRobot Free 5-min checks).
+  - Created `vercel.json` and `render.yaml` at repository root.
+  - Hardened `backend/app/core/config.py` production validation for `WHATSAPP_WEBHOOK_SECRET` and `TRUSTED_HOSTS`.
+  - Authored complete deployment, PostgreSQL, env var, security, and uptime monitoring guides.
+- **Files Created/Updated:** `vercel.json`, `render.yaml`, `backend/app/core/config.py`, `backend/tests/test_config.py`, `docs/{DEPLOYMENT_ARCHITECTURE,VERCEL_DEPLOYMENT,RENDER_DEPLOYMENT,POSTGRESQL_PRODUCTION_SETUP,PRODUCTION_ENVIRONMENT_VARIABLES,PRODUCTION_SECURITY_CHECKLIST,UPTIME_MONITORING,PHASE_07_IMPLEMENTATION_REPORT,IMPLEMENTATION_ROADMAP,IMPLEMENTATION_PROGRESS}.md`
+- **Validation Performed:** `vercel.json` & `render.yaml` syntax valid; `pytest -v` on `hiddengem_test` (**53 passed, 0 failed, 0 skipped**).
+- **Git Commit Hash:** Pending Phase 7 commit
+- **Push Status:** Pending Phase 7 commit & push
+- **Remaining Work:** User-authorized production provisioning (Neon, Render, Vercel/Cloudflare Pages, UptimeRobot, XoftAPI live webhook) and Phase 8 (Deferred Payment Gateway).
+- **Next Recommended Prompt:** `Go-Live Execution (after user provisions Neon/Render/Vercel) or Phase 8: Online Payment Gateway`
