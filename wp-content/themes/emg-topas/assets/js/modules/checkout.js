@@ -30,12 +30,12 @@ export function initCheckoutDrawer() {
 	const root = document.createElement('div');
 	root.id = 'hgc-drawer-root';
 	root.innerHTML = `
-		<button type="button" class="hgc-cart-fab" data-hgc-open aria-label="Open order cart">
+		<button type="button" class="hgc-cart-fab" data-hgc-open aria-label="Open order cart" aria-expanded="false">
 			<span class="hgc-cart-fab__label">Order</span>
 			<span class="hgc-cart-fab__count" data-hgc-count>0</span>
 		</button>
 		<div class="hgc-backdrop" data-hgc-backdrop hidden></div>
-		<aside class="hgc-drawer" data-hgc-drawer role="dialog" aria-modal="true" aria-labelledby="hgc-drawer-title" hidden tabindex="-1">
+		<aside class="hgc-drawer" data-hgc-drawer role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="hgc-drawer-title" hidden tabindex="-1">
 			<header class="hgc-drawer__head">
 				<h2 id="hgc-drawer-title" class="hgc-drawer__title" data-hgc-title>Your Order</h2>
 				<div class="hgc-drawer__tabs">
@@ -64,6 +64,8 @@ export function initCheckoutDrawer() {
 		state.view = view;
 		backdrop.hidden = false;
 		drawer.hidden = false;
+		drawer.setAttribute('aria-hidden', 'false');
+		fab.setAttribute('aria-expanded', 'true');
 		document.body.style.overflow = 'hidden';
 		render();
 		drawer.focus();
@@ -73,13 +75,15 @@ export function initCheckoutDrawer() {
 		state.isOpen = false;
 		backdrop.hidden = true;
 		drawer.hidden = true;
+		drawer.setAttribute('aria-hidden', 'true');
+		fab.setAttribute('aria-expanded', 'false');
 		document.body.style.overflow = '';
 		if (lastFocused && typeof lastFocused.focus === 'function') {
 			lastFocused.focus();
 		}
 	};
 
-	fab.addEventListener('click', () => openDrawer('cart'));
+	fab.addEventListener('click', () => (state.isOpen ? closeDrawer() : openDrawer('cart')));
 	closeBtn.addEventListener('click', closeDrawer);
 	backdrop.addEventListener('click', closeDrawer);
 	root.querySelectorAll('[data-hgc-tab]').forEach((btn) => {

@@ -150,6 +150,7 @@ export async function initDynamicMenu() {
 	if (!menuSection) return;
 
 	const nav = menuSection.querySelector('[data-menu-nav]');
+	const menuShell = menuSection.querySelector('.menu-shell');
 	const broadsheet = menuSection.querySelector('.menu-broadsheet');
 	if (!nav || !broadsheet) return;
 
@@ -157,7 +158,8 @@ export async function initDynamicMenu() {
 	if (!statusBanner) {
 		statusBanner = createEl('div', 'hgc-menu-status');
 		statusBanner.setAttribute('aria-live', 'polite');
-		broadsheet.parentElement.insertBefore(statusBanner, broadsheet);
+		const insertTarget = menuShell || broadsheet;
+		insertTarget.parentElement.insertBefore(statusBanner, insertTarget);
 	}
 
 	statusBanner.textContent = 'Syncing live menu…';
