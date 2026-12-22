@@ -28,10 +28,11 @@ This roadmap defines the phased sequence for converting the existing static Hidd
 ## Phase 5: XoftAPI WhatsApp Ordering Integration *(Completed)*
 - Audited XoftAPI capabilities (`docs/XOFTAPI_INTEGRATION_AUDIT.md`), added `WhatsAppSession` & `WhatsAppWebhookEvent` (`ed468bc5abce`), and implemented `POST /api/v1/webhooks/whatsapp` with persistent 9-state numbered-menu flow and shared `create_website_cod_order(..., source="whatsapp")`.
 
-## Phase 6: Shared Admin Panel (`/admin/`) *(Next)*
-- Build isolated static `/admin/` UI (login, dashboard, catalog CRUD, order management, delivery radius & shop coordinate configuration).
+## Phase 6: Shared Admin Panel (`/admin/`) *(Completed)*
+- Built isolated responsive `/admin/` SPA (`site/admin/` + root `admin/`) with in-memory JWT auth, Dashboard, Orders & Status Workflow, Catalog CRUD, Git-based `manifest.json` image selector, Settings, and Admin Users.
+- Added `GET /api/v1/admin/dashboard`, `GET/POST/PATCH /api/v1/admin/users`, `items_summary`, and repository-only image path validation.
 
-## Phase 7: Production Deployment, Monitoring & Hardening
+## Phase 7: Production Deployment, Monitoring & Hardening *(Next)*
 - Deploy FastAPI + PostgreSQL on Render; configure environment variables, CORS, and UptimeRobot monitoring on `/api/v1/health`.
 
 ## Phase 8 (Deferred): Online Payment Gateway Integration

@@ -83,7 +83,19 @@ This file tracks the implementation status across all phases.
   - Implemented `XoftAPIClient` (`sendMessage`), `POST /api/v1/webhooks/whatsapp` (`X-Webhook-Secret` auth + `event_id` deduplication), and persistent 9-state numbered-menu ordering flow sharing `create_website_cod_order(..., source="whatsapp")`.
 - **Files Created/Updated:** `backend/app/models/whatsapp.py`, `backend/app/models/__init__.py`, `backend/alembic/versions/ed468bc5abce_phase_05_whatsapp_sessions.py`, `backend/app/core/config.py`, `backend/.env.example`, `backend/app/schemas/whatsapp.py`, `backend/app/services/xoftapi.py`, `backend/app/services/orders.py`, `backend/app/services/whatsapp_bot.py`, `backend/app/api/v1/whatsapp.py`, `backend/app/api/v1/router.py`, `backend/tests/test_whatsapp_api.py`, `docs/XOFTAPI_INTEGRATION_AUDIT.md`, `docs/WHATSAPP_ORDERING_FLOW.md`, `docs/WHATSAPP_WEBHOOK_API.md`, `docs/WHATSAPP_CONVERSATION_STATE.md`, `docs/PHASE_05_IMPLEMENTATION_REPORT.md`, `docs/IMPLEMENTATION_ROADMAP.md`, `docs/IMPLEMENTATION_PROGRESS.md`
 - **Validation Performed:** Alembic `ed468bc5abce (head)` on PostgreSQL 17; `pytest -v` on `hiddengem_test` (**49 passed, 0 failed, 0 skipped**).
-- **Git Commit Hash:** Pending Phase 5 commit
-- **Push Status:** Pending Phase 5 commit & push
-- **Remaining Work:** Phases 6–8 (Shared Admin Panel, Production Deployment & Monitoring, Deferred Payment Gateway).
-- **Next Recommended Prompt:** `Phase 6: Shared Admin Panel (/admin/)`
+- **Git Commit Hash:** `c55aede58894222af3f802c656eced2150611c64`
+- **Push Status:** Pushed to `origin/main`
+
+---
+
+## Phase 6: Shared Admin Panel
+- **Prompt Name:** Phase 6 — Complete Shared Admin Panel
+- **Completed Work:**
+  - Implemented `GET /api/v1/admin/dashboard`, `GET/POST/PATCH /api/v1/admin/users`, `items_summary`, and repository-only image path validation.
+  - Built isolated responsive `/admin/` SPA (`site/admin/` + root `admin/`) with in-memory JWT auth, Dashboard, Orders + Detail/Status Modal, Categories/Subcategories/Products CRUD, Git-based `manifest.json` image selector, Business/Delivery Settings, and Admin Users management.
+- **Files Created/Updated:** `admin/*`, `site/admin/*`, `wp-content/themes/emg-topas/assets/img/menu/manifest.json`, `site/wp-content/themes/emg-topas/assets/img/menu/manifest.json`, `backend/app/api/v1/{admin_dashboard,admin_users,router}.py`, `backend/app/schemas/{admin_dashboard,admin_orders}.py`, `backend/app/services/{admin_orders,storage}.py`, `backend/tests/test_admin_dashboard_and_users.py`, `docs/{ADMIN_PANEL_ARCHITECTURE,ADMIN_PANEL_FEATURES,ADMIN_IMAGE_MANAGEMENT,PHASE_06_IMPLEMENTATION_REPORT,IMPLEMENTATION_ROADMAP,IMPLEMENTATION_PROGRESS}.md`
+- **Validation Performed:** `run_server.py` HTTP `200` on `/admin/*` & `manifest.json`; `pytest -v` on `hiddengem_test` (**52 passed, 0 failed, 0 skipped**).
+- **Git Commit Hash:** Pending Phase 6 commit
+- **Push Status:** Pending Phase 6 commit & push
+- **Remaining Work:** Phases 7–8 (Production Deployment & Monitoring, Deferred Payment Gateway).
+- **Next Recommended Prompt:** `Phase 7: Production Deployment, Monitoring & Hardening`

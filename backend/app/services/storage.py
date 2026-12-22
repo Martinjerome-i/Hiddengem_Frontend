@@ -36,17 +36,23 @@ class ImageStorageProvider(Protocol):
 
 
 class ExternalUrlStorageProvider:
-    """Default storage provider validating external or static asset image URLs."""
+    """Git-hosted repository asset path validator (prevents traversal and unapproved remote URLs)."""
+
+    ALLOWED_REPO_PREFIX = "/wp-content/themes/emg-topas/assets/img/"
 
     def validate_url(self, url: str) -> str:
         cleaned = url.strip()
         if not cleaned:
             raise ValueError("Image URL cannot be empty.")
-        if cleaned.startswith("/"):
-            return cleaned
-        parsed = urlparse(cleaned)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise ValueError("Image URL must be an http(s) URL or root-relative path.")
+        if "\\" in cleaned or ".." in cleaned or "\x00" in cleaned:
+            raise ValueError("Invalid image path.")
+        if not cleaned.startswith(self.ALLOWED_REPO_PREFIX):
+            raise ValueError(
+                f"Image path must reference a repository asset under {self.ALLOWED_REPO_PREFIX}"
+            )
+        lower_path = cleaned.lower()
+        if not any(lower_path.endswith(ext) for ext in ALLOWED_IMAGE_EXTENSIONS):
+            raise ValueError("Unsupported image file extension. Allowed: jpg, jpeg, png, webp.")
         return cleaned
 
     def validate_upload_metadata(self, filename: str, content_type: str, size_bytes: int) -> None:

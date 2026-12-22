@@ -48,6 +48,7 @@ class AdminOrderListItem(BaseModel):
     customer_name: str
     customer_phone_masked: str
     item_count: int
+    items_summary: str
     created_at: datetime
     updated_at: datetime
 

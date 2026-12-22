@@ -109,6 +109,7 @@ def list_admin_orders(
             customer_name=o.customer.name,
             customer_phone_masked=mask_phone(o.customer.phone),
             item_count=sum(i.quantity for i in o.items),
+            items_summary=", ".join(f"{i.product_name_snapshot} × {i.quantity}" for i in o.items),
             created_at=o.created_at,
             updated_at=o.updated_at,
         )
