@@ -3,6 +3,16 @@
 from app.db.base import Base
 from app.models.admin_user import AdminRole, AdminUser
 from app.models.category import Category
+from app.models.order import (
+    Customer,
+    Order,
+    OrderItem,
+    OrderSource,
+    OrderStatus,
+    PaymentMethod,
+    PaymentStatus,
+    order_number_seq,
+)
 from app.models.product import Product
 from app.models.revoked_token import RevokedToken
 from app.models.settings import BusinessSettings, DeliverySettings
@@ -14,8 +24,16 @@ __all__ = [
     "Base",
     "BusinessSettings",
     "Category",
+    "Customer",
     "DeliverySettings",
+    "Order",
+    "OrderItem",
+    "OrderSource",
+    "OrderStatus",
+    "PaymentMethod",
+    "PaymentStatus",
     "Product",
     "RevokedToken",
     "Subcategory",
+    "order_number_seq",
 ]

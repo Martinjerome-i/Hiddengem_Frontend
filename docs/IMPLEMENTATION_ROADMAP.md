@@ -18,9 +18,12 @@ This roadmap defines the phased sequence for converting the existing static Hidd
 - Implement `AdminUser`, `Category`, `Subcategory`, `Product`, `BusinessSettings`, and `DeliverySettings` models + Alembic migration `b4f7e3672dd7`.
 - Implement Admin JWT auth + role-based authorization, Public Menu APIs, Admin CRUD APIs, Haversine delivery service, image storage abstraction, and idempotent 11-category / 46-item seed CLI.
 
-## Phase 4: Website COD Ordering & Admin Order Management APIs *(Next)*
-- Implement `Order` and `OrderItem` models, delivery validation endpoint (`POST /api/v1/delivery/validate`), and COD checkout endpoint (`POST /api/v1/orders`).
-- Implement Admin Order Management APIs (filterable by `website` vs `whatsapp` source, status transitions).
+## Phase 4A: Website COD Ordering APIs *(Completed)*
+- Implement `Customer`, `Order`, and `OrderItem` models + `order_number_seq` + Alembic migration `a0dc19b82a9c`.
+- Implement `POST /api/v1/orders` (server-side Decimal pricing, Haversine radius enforcement, idempotency key, atomic transaction) and `GET /api/v1/orders/{order_number}` (SHA-256 lookup token verification).
+
+## Phase 4B: Admin Order Management APIs *(Next)*
+- Implement Admin Order Management endpoints (list/filter by `website` vs `whatsapp` source, status updates, order details).
 
 ## Phase 5: Shared Admin Panel (`/admin/`)
 - Build isolated static `/admin/` UI (login, dashboard, catalog CRUD, order management, delivery radius & shop coordinate configuration).
