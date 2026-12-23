@@ -27,7 +27,7 @@ export function setOnUnauthorized(cb) {
 }
 
 export async function adminFetch(path, options = {}) {
-  const { method = 'GET', body = null } = options;
+  const { method = 'GET', body = null, suppressUnauthorized = false } = options;
   const headers = {};
   if (accessToken) {
     headers['Authorization'] = `Bearer ${accessToken}`;
@@ -41,6 +41,7 @@ export async function adminFetch(path, options = {}) {
   const res = await fetch(`${getApiBaseUrl()}${path}`, {
     method,
     headers,
+    credentials: 'include',
     body: reqBody,
   });
 
@@ -50,7 +51,7 @@ export async function adminFetch(path, options = {}) {
 
   if (res.status === 401) {
     accessToken = null;
-    if (onUnauthorizedCb) onUnauthorizedCb();
+    if (!suppressUnauthorized && onUnauthorizedCb) onUnauthorizedCb();
     throw new Error(data?.error?.message || data?.detail || 'Session expired. Please sign in again.');
   }
 

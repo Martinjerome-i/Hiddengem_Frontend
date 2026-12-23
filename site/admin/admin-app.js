@@ -18,8 +18,13 @@ const state = {
   page: 'dashboard',
   mobileNavOpen: false,
   authError: '',
+  superAdminSelected: false,
   manifestImages: [],
 };
+
+const SUPER_ADMIN_EMAIL = 'owner@hiddengemcafe.com';
+
+const CAFE_LOGO_SVG = `<svg aria-hidden="true" viewBox="0 0 1447.57 860.4" xmlns="http://www.w3.org/2000/svg"><ellipse cx="723.78" cy="430.2" rx="723.78" ry="430.2" fill="#b21236"/><text fill="#efefe3" style="font-family:system-ui,sans-serif;font-weight:700;font-size:60px;letter-spacing:0.2em;text-anchor:middle" x="723.78" y="170">HIDDEN GEM CAFE</text><text fill="#efefe3" style="font-family:system-ui,sans-serif;font-weight:800;font-size:190px;letter-spacing:0.04em;text-anchor:middle;dominant-baseline:central" x="723.78" y="455">HIDDEN GEMS</text><rect x="590" y="670" width="268" height="96" rx="12" fill="#feb914"/><text fill="#880d29" style="font-family:system-ui,sans-serif;font-weight:800;font-size:44px;letter-spacing:0.16em;text-anchor:middle" x="724" y="734">POLLACHI</text></svg>`;
 
 const esc = (s) =>
   String(s ?? '')
@@ -56,21 +61,51 @@ function renderLogin() {
   root.innerHTML = `
     <div class="login-shell">
       <form class="login-card" id="login-form">
-        <h1>Hidden Gem Cafe</h1>
-        <p>Shared Admin Panel — Sign in to continue</p>
+        <div class="login-brand">
+          <div class="login-brand__logo">${CAFE_LOGO_SVG}</div>
+          <div>
+            <h1>Hidden Gem Cafe</h1>
+            <p style="margin:0">Admin Panel — Sign in to continue</p>
+          </div>
+        </div>
         ${state.authError ? `<div class="alert alert--err" role="alert">${esc(state.authError)}</div>` : ''}
         <div class="field">
           <label for="login-email">Email</label>
-          <input class="input" id="login-email" name="email" type="email" required autocomplete="username" />
+          <input class="input" id="login-email" name="email" type="email" required autocomplete="username" value="${state.superAdminSelected ? esc(SUPER_ADMIN_EMAIL) : ''}" />
         </div>
         <div class="field">
           <label for="login-password">Password</label>
           <input class="input" id="login-password" name="password" type="password" required autocomplete="current-password" />
         </div>
-        <button class="btn" type="submit" style="width:100%">Sign In</button>
+        <button class="btn" type="submit" id="login-submit-btn" style="width:100%">${state.superAdminSelected ? 'Sign In as Super Admin' : 'Sign In'}</button>
+
+        <div class="super-admin-divider">
+          <button type="button" class="super-admin-entry ${state.superAdminSelected ? 'is-selected' : ''}" id="super-admin-entry">
+            <span class="super-admin-entry__left">
+              <span class="super-admin-entry__logo">${CAFE_LOGO_SVG}</span>
+              <span>
+                <span class="super-admin-entry__title">Super Admin</span><br/>
+                <span class="super-admin-entry__meta">${esc(SUPER_ADMIN_EMAIL)}</span>
+              </span>
+            </span>
+            <span class="super-admin-entry__badge">super_admin</span>
+          </button>
+        </div>
       </form>
     </div>
   `;
+
+  document.getElementById('super-admin-entry').addEventListener('click', () => {
+    state.superAdminSelected = true;
+    const emailInput = document.getElementById('login-email');
+    const pwdInput = document.getElementById('login-password');
+    const submitBtn = document.getElementById('login-submit-btn');
+    const entryBtn = document.getElementById('super-admin-entry');
+    if (emailInput) emailInput.value = SUPER_ADMIN_EMAIL;
+    if (submitBtn) submitBtn.textContent = 'Sign In as Super Admin';
+    if (entryBtn) entryBtn.classList.add('is-selected');
+    if (pwdInput) pwdInput.focus();
+  });
 
   document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -97,13 +132,16 @@ function renderShell(contentHtml) {
   const navItems = [
     ['dashboard', 'Dashboard'],
     ['orders', 'Orders'],
+    ['products', 'Products'],
     ['categories', 'Categories'],
     ['subcategories', 'Subcategories'],
-    ['products', 'Products'],
-    ['settings', 'Settings'],
+    ['customers', 'Customers'],
+    ['delivery', 'Delivery Settings'],
+    ['business', 'Business Settings'],
   ];
   if (state.user.role === 'super_admin' || state.user.role === 'admin') {
     navItems.push(['users', 'Admin Users']);
+    navItems.push(['audit', 'Audit Logs']);
   }
 
   root.innerHTML = `
@@ -159,9 +197,16 @@ async function renderDashboard() {
   renderShell('<div class="page-head"><h1>Dashboard</h1></div><p>Loading metrics…</p>');
   const main = document.getElementById('admin-main');
   try {
-    const d = await adminFetch('/admin/dashboard');
+    const [d, recent] = await Promise.all([
+      adminFetch('/admin/dashboard'),
+      adminFetch('/admin/orders?page=1&page_size=5&sort=newest'),
+    ]);
+    const recentRows = recent.items || [];
     main.innerHTML = `
-      <div class="page-head"><h1>Dashboard</h1></div>
+      <div class="page-head">
+        <h1>Dashboard Overview</h1>
+        <button type="button" class="btn btn--sm btn--ghost" id="dash-refresh">Refresh Data</button>
+      </div>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-card__label">Total Orders</div><div class="stat-card__val">${d.total_orders}</div></div>
         <div class="stat-card"><div class="stat-card__label">Today's Orders (IST)</div><div class="stat-card__val">${d.today_orders}</div></div>
@@ -174,15 +219,54 @@ async function renderDashboard() {
         </div>
       </div>
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-card__label">Pending</div><div class="stat-card__val">${d.pending_orders}</div></div>
-        <div class="stat-card"><div class="stat-card__label">Confirmed</div><div class="stat-card__val">${d.confirmed_orders}</div></div>
-        <div class="stat-card"><div class="stat-card__label">Preparing</div><div class="stat-card__val">${d.preparing_orders}</div></div>
-        <div class="stat-card"><div class="stat-card__label">Delivered</div><div class="stat-card__val">${d.delivered_orders}</div></div>
-        <div class="stat-card"><div class="stat-card__label">Cancelled</div><div class="stat-card__val">${d.cancelled_orders}</div></div>
+        <div class="stat-card"><div class="stat-card__label">Pending Orders</div><div class="stat-card__val">${d.pending_orders}</div></div>
+        <div class="stat-card"><div class="stat-card__label">Confirmed / Preparing</div><div class="stat-card__val">${d.confirmed_orders + d.preparing_orders}</div></div>
+        <div class="stat-card"><div class="stat-card__label">Completed (Delivered)</div><div class="stat-card__val">${d.delivered_orders}</div></div>
+        <div class="stat-card"><div class="stat-card__label">Cancelled Orders</div><div class="stat-card__val">${d.cancelled_orders}</div></div>
+        <div class="stat-card"><div class="stat-card__label">Products (Active / Total)</div><div class="stat-card__val">${d.active_products ?? 0} / ${d.total_products ?? 0}</div></div>
+        <div class="stat-card"><div class="stat-card__label">Categories (Active / Total)</div><div class="stat-card__val">${d.active_categories ?? 0} / ${d.total_categories ?? 0}</div></div>
+      </div>
+      <div class="card">
+        <div class="page-head" style="margin-bottom:12px">
+          <h2 style="margin:0;font-size:18px">Recent Orders</h2>
+          <button type="button" class="btn btn--sm btn--ghost" id="dash-view-orders">View All Orders</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order #</th><th>Customer</th><th>Source</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              ${
+                recentRows.length === 0
+                  ? '<tr><td colspan="6">No orders recorded yet.</td></tr>'
+                  : recentRows
+                      .map(
+                        (o) => `<tr>
+                    <td><strong>${esc(o.order_number)}</strong><br><small>${new Date(o.created_at).toLocaleString()}</small></td>
+                    <td>${esc(o.customer_name)}<br><small>${esc(o.customer_phone_masked)}</small></td>
+                    <td><span class="badge badge--warn">${esc(o.source)}</span></td>
+                    <td>₹${esc(o.total_amount)}</td>
+                    <td><span class="badge badge--ok">${esc(o.status)}</span></td>
+                    <td><button type="button" class="btn btn--sm" data-recent-order="${esc(o.order_number)}">Details</button></td>
+                  </tr>`,
+                      )
+                      .join('')
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     `;
+    document.getElementById('dash-refresh')?.addEventListener('click', () => renderDashboard());
+    document.getElementById('dash-view-orders')?.addEventListener('click', () => {
+      state.page = 'orders';
+      render();
+    });
+    main.querySelectorAll('[data-recent-order]').forEach((btn) =>
+      btn.addEventListener('click', () => openOrderModal(btn.dataset.recentOrder, renderDashboard)),
+    );
   } catch (err) {
-    main.innerHTML = `<div class="alert alert--err">${esc(err.message)}</div>`;
+    main.innerHTML = `<div class="alert alert--err">${esc(err.message)}</div><button type="button" class="btn btn--sm" id="dash-retry">Retry</button>`;
+    document.getElementById('dash-retry')?.addEventListener('click', () => renderDashboard());
   }
 }
 
@@ -905,6 +989,100 @@ function openUserModal(onDone) {
   });
 }
 
+async function renderCustomers() {
+  renderShell('<div class="page-head"><h1>Customers</h1></div><p>Loading customers…</p>');
+  const main = document.getElementById('admin-main');
+  const filters = { page: 1, search: '' };
+
+  async function load() {
+    const qs = new URLSearchParams({ page: String(filters.page), page_size: '20' });
+    if (filters.search) qs.set('search', filters.search);
+    try {
+      const data = await adminFetch(`/admin/customers?${qs.toString()}`);
+      main.innerHTML = `
+        <div class="page-head"><h1>Customers (${data.total})</h1></div>
+        <div class="card">
+          <div class="toolbar">
+            <input class="input" id="c-search" placeholder="Search name or phone" value="${esc(filters.search)}" />
+            <button type="button" class="btn" id="c-apply">Search</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Phone</th><th>Orders</th><th>Total Value</th><th>Last Order</th></tr></thead>
+              <tbody>
+                ${
+                  data.items.length === 0
+                    ? '<tr><td colspan="5">No customers found.</td></tr>'
+                    : data.items
+                        .map(
+                          (c) => `<tr>
+                    <td><strong>${esc(c.name)}</strong></td>
+                    <td>${esc(c.phone_masked)}</td>
+                    <td>${c.orders_count}</td>
+                    <td>₹${esc(c.total_spent_inr)}</td>
+                    <td>${c.last_order_at ? new Date(c.last_order_at).toLocaleString() : '—'}</td>
+                  </tr>`,
+                        )
+                        .join('')
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      document.getElementById('c-apply')?.addEventListener('click', () => {
+        filters.search = document.getElementById('c-search').value.trim();
+        filters.page = 1;
+        load();
+      });
+    } catch (err) {
+      main.innerHTML = `<div class="alert alert--err">${esc(err.message)}</div><button type="button" class="btn btn--sm" id="c-retry">Retry</button>`;
+      document.getElementById('c-retry')?.addEventListener('click', load);
+    }
+  }
+  load();
+}
+
+async function renderAuditLogs() {
+  renderShell('<div class="page-head"><h1>Audit Logs</h1></div><p>Loading audit logs…</p>');
+  const main = document.getElementById('admin-main');
+  try {
+    const data = await adminFetch('/admin/audit-logs?page=1&page_size=25');
+    main.innerHTML = `
+      <div class="page-head">
+        <h1>Audit Logs (${data.total})</h1>
+        <button type="button" class="btn btn--sm btn--ghost" id="audit-refresh">Refresh</button>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>Timestamp</th><th>Order #</th><th>Transition</th><th>Changed By</th><th>Reason</th></tr></thead>
+          <tbody>
+            ${
+              data.items.length === 0
+                ? '<tr><td colspan="5">No audit entries recorded yet.</td></tr>'
+                : data.items
+                    .map(
+                      (a) => `<tr>
+                  <td><small>${new Date(a.created_at).toLocaleString()}</small></td>
+                  <td><strong>${esc(a.order_number)}</strong></td>
+                  <td>${esc(a.previous_status || '—')} → <span class="badge badge--ok">${esc(a.new_status)}</span></td>
+                  <td>${a.changed_by_name ? `${esc(a.changed_by_name)} (${esc(a.changed_by_role)})` : 'System'}</td>
+                  <td>${esc(a.reason || '—')}</td>
+                </tr>`,
+                    )
+                    .join('')
+            }
+          </tbody>
+        </table>
+      </div>
+    `;
+    document.getElementById('audit-refresh')?.addEventListener('click', () => renderAuditLogs());
+  } catch (err) {
+    main.innerHTML = `<div class="alert alert--err">${esc(err.message)}</div><button type="button" class="btn btn--sm" id="audit-retry">Retry</button>`;
+    document.getElementById('audit-retry')?.addEventListener('click', () => renderAuditLogs());
+  }
+}
+
 function render() {
   if (!state.user) {
     renderLogin();
@@ -915,9 +1093,23 @@ function render() {
   else if (state.page === 'categories') renderCategories();
   else if (state.page === 'subcategories') renderSubcategories();
   else if (state.page === 'products') renderProducts();
-  else if (state.page === 'settings') renderSettings();
+  else if (state.page === 'customers') renderCustomers();
+  else if (state.page === 'delivery' || state.page === 'business' || state.page === 'settings') renderSettings();
   else if (state.page === 'users') renderUsers();
+  else if (state.page === 'audit') renderAuditLogs();
   else renderDashboard();
 }
 
-render();
+async function init() {
+  renderShell('<div class="page-head"><h1>Hidden Gem Admin</h1></div><p>Checking session…</p>');
+  try {
+    const me = await adminFetch('/admin/auth/me', { suppressUnauthorized: true });
+    state.user = me;
+    await loadImageManifest();
+  } catch {
+    state.user = null;
+  }
+  render();
+}
+
+init();

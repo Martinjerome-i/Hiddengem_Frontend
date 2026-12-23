@@ -6,9 +6,11 @@
 
 - **Password Hashing:** `hashlib.scrypt` with a 16-byte random salt (`n=16384, r=8, p=1`) and constant-time `hmac.compare_digest` verification. Plaintext passwords are never stored or returned.
 - **Tokens:** Signed HS256 JWTs (`exp`, `iat`, `sub`, `role`, `jti`) using `SECRET_KEY`.
-- **Logout / Revocation:** `POST /api/v1/admin/auth/logout` revokes the token's `jti` until expiration.
+- **Cookie & Bearer Support:** `POST /api/v1/admin/auth/login` returns the Bearer JWT and sets an `HttpOnly`, `SameSite=Lax` (`Secure` in production) cookie `hg_admin_token`. `get_current_admin` accepts either `Authorization: Bearer <token>` or the `hg_admin_token` cookie.
+- **Logout / Revocation:** `POST /api/v1/admin/auth/logout` revokes the token's `jti` in PostgreSQL (`RevokedToken`) and clears `hg_admin_token`.
 - **Inactive Accounts:** Users with `is_active = false` are rejected at login (`403`) and on authenticated requests (`401`).
 - **No Public Registration:** Admin accounts cannot be self-registered publicly.
+- **Super Admin Login Entry:** `/admin/` checks `GET /api/v1/admin/auth/me` on load to resume an existing valid session, and displays a bottom Super Admin entry card (`owner@hiddengemcafe.com`, `super_admin` badge) that prefills the email and focuses the password input without storing or hardcoding any password.
 
 ---
 

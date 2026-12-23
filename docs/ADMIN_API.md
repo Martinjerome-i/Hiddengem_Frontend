@@ -36,6 +36,14 @@ All `/api/v1/admin/*` endpoints require a valid Bearer JWT (`Authorization: Bear
 - `GET /api/v1/admin/settings/delivery`
 - `PATCH /api/v1/admin/settings/delivery`
 
+---
+
+## Dashboard, Customers & Audit Endpoints
+
+- `GET /api/v1/admin/dashboard` (`super_admin`, `admin`, `manager`) — order counts, channel split, paid-only collected sales, plus `total_products`, `active_products`, `total_categories`, `active_categories`.
+- `GET /api/v1/admin/customers` (`super_admin`, `admin`, `manager`) — paginated customer directory with masked phone numbers, order count, and total order value.
+- `GET /api/v1/admin/audit-logs` (`super_admin`, `admin`) — paginated immutable `OrderStatusHistory` audit log entries.
+
 **Example: Update Delivery Radius (`PATCH /api/v1/admin/settings/delivery`)**
 ```json
 {
