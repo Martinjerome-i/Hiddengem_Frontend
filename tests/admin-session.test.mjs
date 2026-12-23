@@ -1,0 +1,279 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+const ADMIN_API_URL = pathToFileURL(path.join(ROOT_DIR, 'admin', 'admin-api.js')).href;
+const ADMIN_APP_SRC = fs
+  .readFileSync(path.join(ROOT_DIR, 'admin', 'admin-app.js'), 'utf8')
+  .replace("'/admin/admin-api.js'", `'${ADMIN_API_URL}'`);
+
+function createJsonResponse(status, body) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: {
+      get: (name) => (name.toLowerCase() === 'content-type' ? 'application/json' : ''),
+    },
+    async json() {
+      return body;
+    },
+  };
+}
+
+function setupMockDom(fetchImpl) {
+  const listeners = new Map();
+  let focusedId = null;
+
+  const makeEl = (id) => ({
+    id,
+    value: '',
+    textContent: '',
+    hidden: false,
+    dataset: {},
+    classList: {
+      _set: new Set(),
+      add(c) { this._set.add(c); },
+      remove(c) { this._set.delete(c); },
+      contains(c) { return this._set.has(c); },
+    },
+    addEventListener(evt, fn) {
+      listeners.set(`${id}:${evt}`, fn);
+    },
+    focus() {
+      focusedId = id;
+    },
+    querySelectorAll() {
+      return [];
+    },
+  });
+
+  const elements = new Map();
+  const getOrCreate = (id) => {
+    if (!elements.has(id)) elements.set(id, makeEl(id));
+    return elements.get(id);
+  };
+
+  const rootEl = {
+    _html: '',
+    get innerHTML() {
+      return this._html;
+    },
+    set innerHTML(val) {
+      this._html = String(val);
+    },
+    querySelectorAll() {
+      return [];
+    },
+  };
+  elements.set('admin-root', rootEl);
+
+  globalThis.window = {
+    location: { hostname: 'gem.luvvite.shop' },
+  };
+  globalThis.document = {
+    getElementById(id) {
+      return getOrCreate(id);
+    },
+  };
+  globalThis.FormData = class {
+    constructor(form) {
+      this._map = form._formValues || new Map();
+    }
+    get(k) {
+      return this._map.get(k) ?? '';
+    }
+  };
+  globalThis.fetch = fetchImpl;
+
+  return {
+    rootEl,
+    elements,
+    listeners,
+    getFocusedId: () => focusedId,
+  };
+}
+
+async function bootAppWithFetch(fetchImpl, tag) {
+  const dom = setupMockDom(fetchImpl);
+  const modUrl = `data:text/javascript;base64,${Buffer.from(
+    `${ADMIN_APP_SRC}\n//# sourceURL=admin-app-${tag}.mjs`,
+  ).toString('base64')}`;
+  await import(modUrl);
+  // Allow init() microtasks to settle
+  await new Promise((r) => setTimeout(r, 25));
+  return dom;
+}
+
+test('Admin boot without session (/auth/me 401) renders login screen and Super Admin entry', async () => {
+  const dom = await bootAppWithFetch(async (url) => {
+    if (url.endsWith('/admin/auth/me')) {
+      return createJsonResponse(401, { detail: 'Authentication required.' });
+    }
+    return createJsonResponse(404, {});
+  }, 'unauth');
+
+  assert.match(dom.rootEl.innerHTML, /id="login-form"/);
+  assert.match(dom.rootEl.innerHTML, /id="super-admin-entry"/);
+  assert.match(dom.rootEl.innerHTML, /owner@hiddengemcafe\.com/);
+  assert.doesNotMatch(dom.rootEl.innerHTML, /alert--err/);
+
+  // Clicking Super Admin entry prefills email and focuses password
+  const clickFn = dom.listeners.get('super-admin-entry:click');
+  assert.equal(typeof clickFn, 'function');
+  clickFn();
+  assert.equal(dom.elements.get('login-email').value, 'owner@hiddengemcafe.com');
+  assert.equal(dom.getFocusedId(), 'login-password');
+});
+
+test('Admin boot with valid super_admin /auth/me restores Dashboard', async () => {
+  const dom = await bootAppWithFetch(async (url) => {
+    if (url.endsWith('/admin/auth/me')) {
+      return createJsonResponse(200, {
+        id: 1,
+        name: 'Owner',
+        email: 'owner@hiddengemcafe.com',
+        role: 'super_admin',
+        is_active: true,
+      });
+    }
+    if (url.includes('manifest.json')) {
+      return createJsonResponse(200, { images: [] });
+    }
+    if (url.endsWith('/admin/dashboard')) {
+      return createJsonResponse(200, {
+        total_orders: 3,
+        today_orders: 1,
+        pending_orders: 1,
+        confirmed_orders: 0,
+        preparing_orders: 0,
+        ready_orders: 0,
+        out_for_delivery_orders: 0,
+        delivered_orders: 2,
+        cancelled_orders: 0,
+        website_orders: 2,
+        whatsapp_orders: 1,
+        collected_sales_inr: '250.00',
+        total_products: 46,
+        active_products: 46,
+        total_categories: 11,
+        active_categories: 11,
+      });
+    }
+    if (url.includes('/admin/orders?')) {
+      return createJsonResponse(200, { items: [], total: 0 });
+    }
+    return createJsonResponse(404, {});
+  }, 'valid-me');
+
+  const mainHtml = dom.elements.get('admin-main').innerHTML;
+  assert.match(dom.rootEl.innerHTML, /Admin Users/);
+  assert.match(dom.rootEl.innerHTML, /Audit Logs/);
+  assert.match(mainHtml, /Total Orders/);
+  assert.match(mainHtml, /46/);
+});
+
+test('Admin boot with malformed or null /auth/me falls back to login screen', async () => {
+  const domNull = await bootAppWithFetch(async (url) => {
+    if (url.endsWith('/admin/auth/me')) {
+      return createJsonResponse(200, null);
+    }
+    return createJsonResponse(404, {});
+  }, 'null-me');
+  assert.match(domNull.rootEl.innerHTML, /id="login-form"/);
+
+  const domMalformed = await bootAppWithFetch(async (url) => {
+    if (url.endsWith('/admin/auth/me')) {
+      return createJsonResponse(200, { email: 'bad@example.com' });
+    }
+    return createJsonResponse(404, {});
+  }, 'malformed-me');
+  assert.match(domMalformed.rootEl.innerHTML, /id="login-form"/);
+});
+
+test('Admin boot with network failure falls back to login screen without blank screen', async () => {
+  const dom = await bootAppWithFetch(async () => {
+    throw new TypeError('Failed to fetch');
+  }, 'network-err');
+
+  assert.match(dom.rootEl.innerHTML, /id="login-form"/);
+});
+
+test('Successful login renders Dashboard and subsequent 401 expires session cleanly', async () => {
+  let dashboardShould401 = false;
+  const dom = await bootAppWithFetch(async (url) => {
+    if (url.endsWith('/admin/auth/me')) {
+      return createJsonResponse(401, { detail: 'Authentication required.' });
+    }
+    if (url.endsWith('/admin/auth/login')) {
+      return createJsonResponse(200, {
+        access_token: 'test-jwt-token',
+        expires_in: 3600,
+        user: {
+          id: 1,
+          name: 'Owner',
+          email: 'owner@hiddengemcafe.com',
+          role: 'super_admin',
+          is_active: true,
+        },
+      });
+    }
+    if (url.includes('manifest.json')) {
+      return createJsonResponse(200, { images: [] });
+    }
+    if (url.endsWith('/admin/dashboard')) {
+      if (dashboardShould401) {
+        return createJsonResponse(401, { detail: 'Session expired' });
+      }
+      return createJsonResponse(200, {
+        total_orders: 1,
+        today_orders: 1,
+        pending_orders: 1,
+        confirmed_orders: 0,
+        preparing_orders: 0,
+        ready_orders: 0,
+        out_for_delivery_orders: 0,
+        delivered_orders: 0,
+        cancelled_orders: 0,
+        website_orders: 1,
+        whatsapp_orders: 0,
+        collected_sales_inr: '0.00',
+        total_products: 46,
+        active_products: 46,
+        total_categories: 11,
+        active_categories: 11,
+      });
+    }
+    if (url.includes('/admin/orders?')) {
+      return createJsonResponse(200, { items: [], total: 0 });
+    }
+    return createJsonResponse(404, {});
+  }, 'login-expire');
+
+  const submitFn = dom.listeners.get('login-form:submit');
+  assert.equal(typeof submitFn, 'function');
+  await submitFn({
+    preventDefault() {},
+    target: {
+      _formValues: new Map([
+        ['email', 'owner@hiddengemcafe.com'],
+        ['password', 'TestSecret123!'],
+      ]),
+    },
+  });
+  await new Promise((r) => setTimeout(r, 25));
+
+  assert.match(dom.elements.get('admin-main').innerHTML, /Total Orders/);
+
+  // Simulate expired session on refresh click
+  dashboardShould401 = true;
+  const refreshFn = dom.listeners.get('dash-refresh:click');
+  assert.equal(typeof refreshFn, 'function');
+  await refreshFn();
+  await new Promise((r) => setTimeout(r, 25));
+
+  assert.match(dom.rootEl.innerHTML, /id="login-form"/);
+  assert.match(dom.rootEl.innerHTML, /Your session expired or was revoked/);
+});

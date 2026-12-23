@@ -129,6 +129,12 @@ function renderLogin() {
 }
 
 function renderShell(contentHtml) {
+  if (!state.user || typeof state.user.role !== 'string') {
+    state.user = null;
+    renderLogin();
+    return;
+  }
+
   const navItems = [
     ['dashboard', 'Dashboard'],
     ['orders', 'Orders'],
@@ -1100,12 +1106,41 @@ function render() {
   else renderDashboard();
 }
 
+function renderBootLoading() {
+  root.innerHTML = `
+    <div class="login-shell">
+      <div class="login-card">
+        <div class="login-brand">
+          <div>
+            <h1>Hidden Gem Cafe</h1>
+            <p style="margin:0">Checking admin session…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function isValidAdminUser(u) {
+  return Boolean(
+    u &&
+      typeof u === 'object' &&
+      typeof u.role === 'string' &&
+      u.role.length > 0 &&
+      u.is_active !== false,
+  );
+}
+
 async function init() {
-  renderShell('<div class="page-head"><h1>Hidden Gem Admin</h1></div><p>Checking session…</p>');
+  renderBootLoading();
   try {
     const me = await adminFetch('/admin/auth/me', { suppressUnauthorized: true });
-    state.user = me;
-    await loadImageManifest();
+    if (isValidAdminUser(me)) {
+      state.user = me;
+      await loadImageManifest();
+    } else {
+      state.user = null;
+    }
   } catch {
     state.user = null;
   }
