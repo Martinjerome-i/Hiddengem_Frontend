@@ -120,12 +120,65 @@ test('Admin boot without session (/auth/me 401) renders login screen and Super A
   assert.match(dom.rootEl.innerHTML, /owner@hiddengemcafe\.com/);
   assert.doesNotMatch(dom.rootEl.innerHTML, /alert--err/);
 
-  // Clicking Super Admin entry prefills email and focuses password
+  // Clicking Super Admin entry prefills email and temporary test password directly and focuses password
   const clickFn = dom.listeners.get('super-admin-entry:click');
   assert.equal(typeof clickFn, 'function');
   clickFn();
   assert.equal(dom.elements.get('login-email').value, 'owner@hiddengemcafe.com');
+  assert.equal(dom.elements.get('login-password').value, 'Owner123');
   assert.equal(dom.getFocusedId(), 'login-password');
+});
+
+test('Super Admin click autofills credentials and submits via real login API', async () => {
+  let loginBody = null;
+  const dom = await bootAppWithFetch(async (url, opts) => {
+    if (url.endsWith('/admin/auth/me')) {
+      return createJsonResponse(401, { detail: 'Authentication required.' });
+    }
+    if (url.endsWith('/admin/auth/login')) {
+      loginBody = JSON.parse(opts.body);
+      return createJsonResponse(200, {
+        access_token: 'jwt',
+        expires_in: 3600,
+        user: { id: 1, name: 'Owner', email: 'owner@hiddengemcafe.com', role: 'super_admin', is_active: true },
+      });
+    }
+    if (url.includes('manifest.json')) {
+      return createJsonResponse(200, { images: [] });
+    }
+    if (url.endsWith('/admin/dashboard')) {
+      return createJsonResponse(200, {
+        total_orders: 0, today_orders: 0, pending_orders: 0, confirmed_orders: 0,
+        preparing_orders: 0, ready_orders: 0, out_for_delivery_orders: 0,
+        delivered_orders: 0, cancelled_orders: 0, website_orders: 0,
+        whatsapp_orders: 0, collected_sales_inr: '0.00',
+        total_products: 46, active_products: 46, total_categories: 11, active_categories: 11,
+      });
+    }
+    if (url.includes('/admin/orders?')) {
+      return createJsonResponse(200, { items: [], total: 0 });
+    }
+    return createJsonResponse(404, {});
+  }, 'direct-autofill');
+
+  dom.listeners.get('super-admin-entry:click')();
+  assert.equal(dom.elements.get('login-email').value, 'owner@hiddengemcafe.com');
+  assert.equal(dom.elements.get('login-password').value, 'Owner123');
+  assert.equal(dom.getFocusedId(), 'login-password');
+
+  await dom.listeners.get('login-form:submit')({
+    preventDefault() {},
+    target: {
+      _formValues: new Map([
+        ['email', dom.elements.get('login-email').value],
+        ['password', dom.elements.get('login-password').value],
+      ]),
+    },
+  });
+  await new Promise((r) => setTimeout(r, 25));
+  assert.equal(loginBody.email, 'owner@hiddengemcafe.com');
+  assert.equal(loginBody.password, 'Owner123');
+  assert.match(dom.elements.get('admin-main').innerHTML, /Total Orders/);
 });
 
 test('Admin boot with valid super_admin /auth/me restores Dashboard', async () => {

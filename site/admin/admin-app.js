@@ -25,6 +25,7 @@ const state = {
 };
 
 const SUPER_ADMIN_EMAIL = 'owner@hiddengemcafe.com';
+const TEMP_TEST_SUPER_ADMIN_PASSWORD = 'Owner123';
 
 const CAFE_LOGO_SVG = `<svg aria-hidden="true" viewBox="0 0 1447.57 860.4" xmlns="http://www.w3.org/2000/svg"><ellipse cx="723.78" cy="430.2" rx="723.78" ry="430.2" fill="#b21236"/><text fill="#efefe3" style="font-family:system-ui,sans-serif;font-weight:700;font-size:60px;letter-spacing:0.2em;text-anchor:middle" x="723.78" y="170">HIDDEN GEM CAFE</text><text fill="#efefe3" style="font-family:system-ui,sans-serif;font-weight:800;font-size:190px;letter-spacing:0.04em;text-anchor:middle;dominant-baseline:central" x="723.78" y="455">HIDDEN GEMS</text><rect x="590" y="670" width="268" height="96" rx="12" fill="#feb914"/><text fill="#880d29" style="font-family:system-ui,sans-serif;font-weight:800;font-size:44px;letter-spacing:0.16em;text-anchor:middle" x="724" y="734">POLLACHI</text></svg>`;
 
@@ -115,6 +116,7 @@ function renderLogin() {
     const submitBtn = document.getElementById('login-submit-btn');
     const entryBtn = document.getElementById('super-admin-entry');
     if (emailInput) emailInput.value = SUPER_ADMIN_EMAIL;
+    if (pwdInput) pwdInput.value = TEMP_TEST_SUPER_ADMIN_PASSWORD;
     if (submitBtn) submitBtn.textContent = 'Sign In as Super Admin';
     if (entryBtn) entryBtn.classList.add('is-selected');
     if (pwdInput) pwdInput.focus();
