@@ -1,0 +1,28 @@
+{
+  "basePath": "/wp-content/themes/emg-topas/assets/img/menu/",
+  "fallback": "/wp-content/themes/emg-topas/assets/img/menu/menu-snacks.png",
+  "images": [
+    { "filename": "menu-snacks.png", "label": "Snacks (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-snacks.png" },
+    { "filename": "menu-pasta.png", "label": "Pasta (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-pasta.png" },
+    { "filename": "menu-buns.png", "label": "Buns (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-buns.png" },
+    { "filename": "menu-sandwich.png", "label": "Sandwich (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-sandwich.png" },
+    { "filename": "menu-milkshake.png", "label": "Milkshakes (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-milkshake.png" },
+    { "filename": "menu-momos.png", "label": "Momos (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-momos.png" },
+    { "filename": "menu-soda.png", "label": "Soda & Mojitos (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-soda.png" },
+    { "filename": "menu-loaded-fries.png", "label": "Loaded Fries (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-loaded-fries.png" },
+    { "filename": "menu-brownie.png", "label": "Brownie (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-brownie.png" },
+    { "filename": "menu-hot-beverages.png", "label": "Hot Beverages (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-hot-beverages.png" },
+    { "filename": "menu-bun-pizza.png", "label": "Bun Pizza (PNG)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-bun-pizza.png" },
+    { "filename": "menu-snacks.webp", "label": "Snacks (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-snacks.webp" },
+    { "filename": "menu-pasta.webp", "label": "Pasta (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-pasta.webp" },
+    { "filename": "menu-buns.webp", "label": "Buns (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-buns.webp" },
+    { "filename": "menu-sandwich.webp", "label": "Sandwich (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-sandwich.webp" },
+    { "filename": "menu-milkshake.webp", "label": "Milkshakes (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-milkshake.webp" },
+    { "filename": "menu-momos.webp", "label": "Momos (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-momos.webp" },
+    { "filename": "menu-soda.webp", "label": "Soda & Mojitos (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-soda.webp" },
+    { "filename": "menu-loaded-fries.webp", "label": "Loaded Fries (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-loaded-fries.webp" },
+    { "filename": "menu-brownie.webp", "label": "Brownie (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-brownie.webp" },
+    { "filename": "menu-hot-beverages.webp", "label": "Hot Beverages (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-hot-beverages.webp" },
+    { "filename": "menu-bun-pizza.webp", "label": "Bun Pizza (WebP)", "path": "/wp-content/themes/emg-topas/assets/img/menu/menu-bun-pizza.webp" }
+  ]
+}
