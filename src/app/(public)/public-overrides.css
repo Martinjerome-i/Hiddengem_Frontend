@@ -1,0 +1,12 @@
+/* Phase 3B Next.js fixes — preserves original design without modifying static production CSS */
+body .hgc-backdrop {
+  z-index: 190;
+}
+
+body .hgc-drawer {
+  z-index: 195;
+}
+
+.s-end .s-end__bar {
+  max-width: min(92vw, 820px);
+}

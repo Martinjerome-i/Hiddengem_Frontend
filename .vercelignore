@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+src
+tests
+docs
+.env*
+tsconfig.json
+next.config.ts
+eslint.config.mjs
+package.json
+package-lock.json
+vercel.preview.json

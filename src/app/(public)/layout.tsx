@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import "./public-overrides.css";
 
 export const viewport: Viewport = {
   width: "device-width",
