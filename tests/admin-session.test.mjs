@@ -277,3 +277,157 @@ test('Successful login renders Dashboard and subsequent 401 expires session clea
   assert.match(dom.rootEl.innerHTML, /id="login-form"/);
   assert.match(dom.rootEl.innerHTML, /Your session expired or was revoked/);
 });
+
+test('One-time Super Admin setup flow submits secret without autofilled password and returns to login', async () => {
+  let setupPayload = null;
+  const dom = await bootAppWithFetch(async (url, opts) => {
+    if (url.endsWith('/admin/auth/me')) {
+      return createJsonResponse(401, { detail: 'Authentication required.' });
+    }
+    if (url.endsWith('/admin/auth/setup-status')) {
+      return createJsonResponse(200, { enabled: true, completed: false });
+    }
+    if (url.endsWith('/admin/auth/setup-super-admin')) {
+      setupPayload = JSON.parse(opts.body);
+      return createJsonResponse(200, {
+        status: 'completed',
+        user: {
+          id: 1,
+          name: 'Owner',
+          email: 'owner@hiddengemcafe.com',
+          role: 'super_admin',
+          is_active: true,
+        },
+      });
+    }
+    return createJsonResponse(404, {});
+  }, 'setup-flow');
+
+  const openSetupFn = dom.listeners.get('open-setup-btn:click');
+  assert.equal(typeof openSetupFn, 'function');
+  openSetupFn();
+  await new Promise((r) => setTimeout(r, 25));
+
+  assert.match(dom.rootEl.innerHTML, /id="setup-form"/);
+  assert.match(dom.rootEl.innerHTML, /value="owner@hiddengemcafe\.com"/);
+  assert.doesNotMatch(dom.rootEl.innerHTML, /Owner123/);
+
+  const setupSubmitFn = dom.listeners.get('setup-form:submit');
+  assert.equal(typeof setupSubmitFn, 'function');
+  await setupSubmitFn({
+    preventDefault() {},
+    target: {
+      _formValues: new Map([
+        ['email', 'owner@hiddengemcafe.com'],
+        ['name', 'Owner'],
+        ['password', 'TempPass123!'],
+        ['setup_secret', 'my-one-time-setup-secret'],
+      ]),
+    },
+  });
+  await new Promise((r) => setTimeout(r, 25));
+
+  assert.equal(setupPayload.email, 'owner@hiddengemcafe.com');
+  assert.equal(setupPayload.setup_secret, 'my-one-time-setup-secret');
+  assert.match(dom.rootEl.innerHTML, /id="login-form"/);
+  assert.match(dom.rootEl.innerHTML, /Super Admin account initialized/);
+});
+
+test('One-time Super Admin setup shows completed notice when already completed', async () => {
+  const dom = await bootAppWithFetch(async (url) => {
+    if (url.endsWith('/admin/auth/me')) {
+      return createJsonResponse(401, { detail: 'Authentication required.' });
+    }
+    if (url.endsWith('/admin/auth/setup-status')) {
+      return createJsonResponse(200, { enabled: false, completed: true });
+    }
+    return createJsonResponse(404, {});
+  }, 'setup-completed');
+
+  dom.listeners.get('open-setup-btn:click')();
+  await new Promise((r) => setTimeout(r, 25));
+
+  assert.doesNotMatch(dom.rootEl.innerHTML, /id="setup-form"/);
+  assert.match(dom.rootEl.innerHTML, /already been completed/);
+});
+
+test('Setup form preserves actual 400, 403, 429, network, 404, and 410 errors without re-fetching setup-status', async () => {
+  let statusCalls = 0;
+  let nextMode = '403';
+
+  const dom = await bootAppWithFetch(async (url) => {
+    if (url.endsWith('/admin/auth/me')) {
+      return createJsonResponse(401, { detail: 'Authentication required.' });
+    }
+    if (url.endsWith('/admin/auth/setup-status')) {
+      statusCalls += 1;
+      return createJsonResponse(200, { enabled: true, completed: false });
+    }
+    if (url.endsWith('/admin/auth/setup-super-admin')) {
+      if (nextMode === 'network') {
+        throw new TypeError('Network failure');
+      }
+      if (nextMode === '400') {
+        return createJsonResponse(400, { detail: 'Setup is restricted to the designated Super Admin account.' });
+      }
+      if (nextMode === '403') {
+        return createJsonResponse(403, { detail: 'Invalid setup authorization secret.' });
+      }
+      if (nextMode === '429') {
+        return createJsonResponse(429, { detail: 'Too many requests.' });
+      }
+      if (nextMode === '404') {
+        return createJsonResponse(404, { detail: 'Super Admin setup is not enabled.' });
+      }
+      if (nextMode === '410') {
+        return createJsonResponse(410, { detail: 'One-time Super Admin setup has already been completed.' });
+      }
+    }
+    return createJsonResponse(404, {});
+  }, 'setup-errors');
+
+  dom.listeners.get('open-setup-btn:click')();
+  await new Promise((r) => setTimeout(r, 25));
+  assert.equal(statusCalls, 1);
+
+  const submitSetup = () =>
+    dom.listeners.get('setup-form:submit')({
+      preventDefault() {},
+      target: {
+        _formValues: new Map([
+          ['email', 'owner@hiddengemcafe.com'],
+          ['name', 'Owner'],
+          ['password', 'TempPass123!'],
+          ['setup_secret', 'wrong-secret-value'],
+        ]),
+      },
+    });
+
+  for (const [mode, expectedRegex] of [
+    ['403', /Invalid setup authorization secret/],
+    ['400', /designated Super Admin account/],
+    ['429', /Too many setup attempts/],
+    ['network', /Unable to reach the server/],
+  ]) {
+    nextMode = mode;
+    await submitSetup();
+    assert.equal(statusCalls, 1, `setup-status must not be re-fetched on ${mode}`);
+    assert.match(dom.rootEl.innerHTML, /id="setup-form"/);
+    assert.match(dom.rootEl.innerHTML, expectedRegex);
+    assert.doesNotMatch(dom.rootEl.innerHTML, /wrong-secret-value/);
+    assert.doesNotMatch(dom.rootEl.innerHTML, /TempPass123!/);
+  }
+
+  nextMode = '404';
+  await submitSetup();
+  assert.equal(statusCalls, 1);
+  assert.match(dom.rootEl.innerHTML, /currently disabled on the server/);
+
+  // Re-open setup form and verify 410
+  dom.listeners.get('back-to-login:click')();
+  dom.listeners.get('open-setup-btn:click')();
+  await new Promise((r) => setTimeout(r, 25));
+  nextMode = '410';
+  await submitSetup();
+  assert.match(dom.rootEl.innerHTML, /already been completed/);
+});

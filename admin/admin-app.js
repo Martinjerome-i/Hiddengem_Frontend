@@ -18,7 +18,9 @@ const state = {
   page: 'dashboard',
   mobileNavOpen: false,
   authError: '',
+  authInfo: '',
   superAdminSelected: false,
+  setupMode: false,
   manifestImages: [],
 };
 
@@ -69,6 +71,7 @@ function renderLogin() {
           </div>
         </div>
         ${state.authError ? `<div class="alert alert--err" role="alert">${esc(state.authError)}</div>` : ''}
+        ${state.authInfo ? `<div class="alert alert--ok" role="status">${esc(state.authInfo)}</div>` : ''}
         <div class="field">
           <label for="login-email">Email</label>
           <input class="input" id="login-email" name="email" type="email" required autocomplete="username" value="${state.superAdminSelected ? esc(SUPER_ADMIN_EMAIL) : ''}" />
@@ -90,10 +93,20 @@ function renderLogin() {
             </span>
             <span class="super-admin-entry__badge">super_admin</span>
           </button>
+          <div style="margin-top:10px;text-align:center">
+            <button type="button" class="btn btn--sm btn--ghost" id="open-setup-btn">One-Time Super Admin Setup</button>
+          </div>
         </div>
       </form>
     </div>
   `;
+
+  document.getElementById('open-setup-btn')?.addEventListener('click', () => {
+    state.authError = '';
+    state.authInfo = '';
+    state.setupMode = true;
+    renderSetup();
+  });
 
   document.getElementById('super-admin-entry').addEventListener('click', () => {
     state.superAdminSelected = true;
@@ -126,6 +139,160 @@ function renderLogin() {
       renderLogin();
     }
   });
+}
+
+function renderSetupUnavailable(message) {
+  root.innerHTML = `
+    <div class="login-shell">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="login-brand__logo">${CAFE_LOGO_SVG}</div>
+          <div>
+            <h1>Hidden Gem Cafe</h1>
+            <p style="margin:0">One-Time Super Admin Setup</p>
+          </div>
+        </div>
+        <div class="alert alert--err" role="alert">${esc(message)}</div>
+        <button type="button" class="btn" id="back-to-login" style="width:100%">Back to Sign In</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('back-to-login')?.addEventListener('click', () => {
+    state.setupMode = false;
+    state.authError = '';
+    renderLogin();
+  });
+}
+
+function formatSetupError(err) {
+  const status = err && typeof err.status === 'number' ? err.status : 0;
+  if (status === 0) {
+    return 'Unable to reach the server. Please check your connection and try again.';
+  }
+  if (status === 429) {
+    return 'Too many setup attempts. Please wait a minute and try again.';
+  }
+  if (status === 403) {
+    return err.message || 'Invalid setup authorization secret.';
+  }
+  if (status === 400) {
+    return err.message || 'Invalid setup request.';
+  }
+  return err.message || 'Unable to complete Super Admin setup.';
+}
+
+function renderSetupForm() {
+  root.innerHTML = `
+    <div class="login-shell">
+      <form class="login-card" id="setup-form">
+        <div class="login-brand">
+          <div class="login-brand__logo">${CAFE_LOGO_SVG}</div>
+          <div>
+            <h1>Hidden Gem Cafe</h1>
+            <p style="margin:0">One-Time Super Admin Setup</p>
+          </div>
+        </div>
+        ${state.authError ? `<div class="alert alert--err" role="alert">${esc(state.authError)}</div>` : ''}
+        <div class="field">
+          <label for="setup-email">Super Admin Email</label>
+          <input class="input" id="setup-email" name="email" type="email" readonly value="${esc(SUPER_ADMIN_EMAIL)}" />
+        </div>
+        <div class="field">
+          <label for="setup-name">Display Name</label>
+          <input class="input" id="setup-name" name="name" type="text" required minlength="2" value="Owner" />
+        </div>
+        <div class="field">
+          <label for="setup-password">Temporary / New Password (min 8 chars)</label>
+          <input class="input" id="setup-password" name="password" type="password" required minlength="8" autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label for="setup-secret">Setup Authorization Secret</label>
+          <input class="input" id="setup-secret" name="setup_secret" type="password" required autocomplete="off" />
+        </div>
+        <button class="btn" type="submit" id="setup-submit-btn" style="width:100%">Initialize Super Admin</button>
+        <div style="margin-top:12px;text-align:center">
+          <button type="button" class="btn btn--sm btn--ghost" id="back-to-login">Back to Sign In</button>
+        </div>
+      </form>
+    </div>
+  `;
+
+  document.getElementById('back-to-login')?.addEventListener('click', () => {
+    state.setupMode = false;
+    state.authError = '';
+    renderLogin();
+  });
+
+  document.getElementById('setup-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    state.authError = '';
+    const fd = new FormData(e.target);
+    try {
+      await adminFetch('/admin/auth/setup-super-admin', {
+        method: 'POST',
+        suppressUnauthorized: true,
+        body: {
+          email: String(fd.get('email')).trim(),
+          name: String(fd.get('name')).trim(),
+          password: String(fd.get('password')),
+          setup_secret: String(fd.get('setup_secret')),
+        },
+      });
+      state.setupMode = false;
+      state.superAdminSelected = true;
+      state.authInfo = 'Super Admin account initialized. Sign in with your password.';
+      if (typeof window !== 'undefined' && window.location && window.location.hash === '#setup') {
+        window.location.hash = '';
+      }
+      renderLogin();
+    } catch (err) {
+      const status = err && typeof err.status === 'number' ? err.status : 0;
+      if (status === 410) {
+        renderSetupUnavailable('One-time Super Admin setup has already been completed.');
+        return;
+      }
+      if (status === 404) {
+        renderSetupUnavailable('Super Admin setup is currently disabled on the server.');
+        return;
+      }
+      state.authError = formatSetupError(err);
+      renderSetupForm();
+    }
+  });
+}
+
+async function renderSetup() {
+  root.innerHTML = `
+    <div class="login-shell">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="login-brand__logo">${CAFE_LOGO_SVG}</div>
+          <div>
+            <h1>Hidden Gem Cafe</h1>
+            <p style="margin:0">One-Time Super Admin Setup</p>
+          </div>
+        </div>
+        <p style="margin:0">Checking setup availability…</p>
+      </div>
+    </div>
+  `;
+
+  try {
+    const statusData = await adminFetch('/admin/auth/setup-status', { suppressUnauthorized: true });
+    if (statusData.completed) {
+      renderSetupUnavailable('One-time Super Admin setup has already been completed.');
+      return;
+    }
+    if (!statusData.enabled) {
+      renderSetupUnavailable('Super Admin setup is currently disabled on the server.');
+      return;
+    }
+  } catch (err) {
+    renderSetupUnavailable(formatSetupError(err));
+    return;
+  }
+
+  renderSetupForm();
 }
 
 function renderShell(contentHtml) {
@@ -1091,6 +1258,10 @@ async function renderAuditLogs() {
 
 function render() {
   if (!state.user) {
+    if (state.setupMode) {
+      renderSetup();
+      return;
+    }
     renderLogin();
     return;
   }
@@ -1132,6 +1303,9 @@ function isValidAdminUser(u) {
 }
 
 async function init() {
+  if (typeof window !== 'undefined' && window.location && window.location.hash === '#setup') {
+    state.setupMode = true;
+  }
   renderBootLoading();
   try {
     const me = await adminFetch('/admin/auth/me', { suppressUnauthorized: true });
